@@ -4,7 +4,7 @@ from statistics import mean
 from zoneinfo import ZoneInfo
 
 
-def render(folder,year,now,rows,table,upcoming,book,stats):
+def render(folder,year,now,rows,table,upcoming,book,stats,audit):
     profiles = {}
     for club in sorted(table,key=lambda k:table[k][:3],reverse=True):
         games = []
@@ -18,7 +18,7 @@ def render(folder,year,now,rows,table,upcoming,book,stats):
         profiles[club] = dict(table=table[club],games=games)
     benchmark = folder/f"evaluation-{year}.json"
     data = dict(year=year,stamp=now.astimezone(ZoneInfo("Europe/Bucharest")).strftime("%d.%m.%Y · %H:%M"),
-        profiles=profiles,rows=rows,next=upcoming,book=book,stats=stats,
+        audit=audit,profiles=profiles,rows=rows,next=upcoming,book=book,stats=stats,
         evaluation=json.loads(benchmark.read_bytes()) if benchmark.exists() else {})
     (folder/"profiles.json").write_text(json.dumps(profiles,indent=2),encoding="utf8")
     page = Path(__file__).with_name("pitch.html").read_text(encoding="utf8")

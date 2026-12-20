@@ -12,11 +12,11 @@ const card=(title,s)=>'<div class="card"><h2>'+title+'</h2>'+s+'</div>', trio=a=
 const select=(id,opts)=>'<select aria-label="'+id+'" id="'+id+'">'+opts.map((t,i)=>'<option value="'+i+'">'+esc(t)+'</option>').join('')+'</select>'
 const probs=p=>trio(['1 · Gazde','X · Egal','2 · Oaspeți'].map((l,i)=>[l,pct(p[i])]))+'<div class="bar">'+p.map(v=>'<span style="width:'+pct(v)+'"></span>').join('')+'</div>'
 const result=r=>Math.sign(r.score[1]-r.score[0])+1, hit=(r,key='prob')=>r[key].indexOf(Math.max(...r[key]))===result(r)
-const view=$('section'), pages=['Etapa','Scenarii','Echipe','Modele','Istoric']
+const view=$('section'), pages=['Etapa','Scenarii','Echipe','Modele','Istoric','Calitatea datelor']
 $('#date').textContent='Premier League · '+d.year+'/'+(d.year+1)+' · '+d.stamp
 function openPage(i,k=0){view.onchange=null;
  $('nav').innerHTML=pages.map((t,j)=>'<button class="'+(i===j?'active':'')+'" onclick="openPage('+j+')">'+t+'</button>').join('')
- ;[overview,scenario,team,models,historyPage][i](k)
+ ;[overview,scenario,team,models,historyPage,qualityPage][i](k)
 }
 function overview(){
  let m=d.next[0],last=rows.slice(-8).reverse()
@@ -68,6 +68,29 @@ function historyPage(){
  table(['Meci','Starea datelor','Data','1','X','2','Final','Evaluare'],a.reverse().map(r=>[esc(r.home+' – '+r.away),r.status,r.date,...r[k].map(pct),r.score.join('–'),hit(r,k)?'<b>Corect</b>':'Eroare']))
  }
  view.onchange=draw;draw()
+}
+function qualityPage(){
+ const a=d.audit,finals=a.records.filter(r=>r.score),states=['Verificat','Parțial','Neverificat','Conflict','Indisponibil']
+ const fields={xG:'Calitatea ocaziilor',HT:'Scor la pauză',S:'Șuturi',ST:'Pe poartă',C:'Cornere',F:'Faulturi',Y:'Galbene',R:'Roșii'}
+ const count=s=>a.counts[s]||0
+ const coverage=Object.entries(fields).map(([k,label])=>{
+  const n=finals.filter(r=>!r.missing.includes(k)).length,v=n/Math.max(1,finals.length)
+  return '<div class="line"><span>'+label+'</span><b>'+n+' / '+finals.length+' · '+pct(v)+'</b></div><div class="bar"><span style="width:'+pct(v)+'"></span></div>'
+ }).join('')
+ view.innerHTML='<article><small>Controlul surselor · '+d.stamp+'</small><h1>Calitatea datelor</h1>'+
+ trio([['Scoruri confirmate',count('Verificat')+count('Parțial')],['Date complete',count('Verificat')],['Conflicte',count('Conflict')]])+
+ '<p>Un scor confirmat are cel puțin două surse concordante. Statisticile sunt verificate pentru coerență. Meciurile fără scor final apar separat.</p></article>'+
+ '<div class="grid">'+card('Acoperire · meciuri încheiate',coverage)+
+ '<div>'+card('Observații',a.warnings.map(x=>'<p>'+esc(x)+'</p>').join('')||'Fără avertismente')+
+ card('Ultima salvare locală',table(['Fișier','Ora României'],Object.entries(a.files).map(([k,v])=>[esc(k),new Date(v).toLocaleString('ro-RO',{timeZone:'Europe/Bucharest',dateStyle:'short',timeStyle:'short'})])))+'</div></div>'+
+ card('Verifică un meci','<div class="filters">'+select('stare',['Toate stările',...states.map(s=>s+' · '+count(s))])+select('echipa',['Toate echipele',...clubs])+'</div><p id="total"></p><div id="matches"></div>')
+ function filter(){
+  const state=states[$('#stare').value-1],team=clubs[$('#echipa').value-1]
+  const records=a.records.filter(r=>(!state||state===r.status)&&(!team||team===r.home||team===r.away)).sort((a,b)=>b.dt.localeCompare(a.dt))
+  $('#total').textContent=records.length+' meciuri · datele lipsă sunt excluse din statisticile respective'
+  $('#matches').innerHTML=table(['Meci','Data','Scor','Stare','Surse','Lipsuri'],records.map(r=>[esc(r.home+' – '+r.away),r.dt.slice(0,10),r.score?r.score.join('–'):'—',esc(r.status),esc(r.sources.join(', ')),esc(r.missing.map(k=>fields[k]||'Scor final').join(', ')||'—')]))
+ }
+ view.onchange=filter;filter()
 }
 openPage(0)
 </script></html>

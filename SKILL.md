@@ -14,3 +14,5 @@ For reports use the same project folder across runs. If workspace has analist-fo
 - Cum stăm: report settled prospective predictions separately from retrospective results, Brier and sample sizes.
 - Unde am greșit: inspect data/backtest.json, count misses by outcome, compare models on the same fixtures, avoid causal claims.
 Use virtual records only. Never disclose local history, interact with betting accounts or guarantee outcomes.
+
+For data quality questions use the Calitatea datelor tab or read quality-YYYY.json. CLI runs create local data/backups snapshots and data/changes.jsonl. Restore only to a new folder with vault.py. Never overwrite the original ledger during recovery.

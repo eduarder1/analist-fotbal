@@ -153,7 +153,7 @@ def run(folder, year, refresh=False, now=None, prepared=None):
     for name,m in stats.items():
         lines.append(f"- {name} · precizie {m['accuracy']:.1%} · Brier {m['brier']:.4f} · egaluri estimate {m['expected']:.1f} din {m['actual']} observate")
     if history:
-        render(folder,year,now,history,table,upcoming,book,stats)
+        render(folder,year,now,history,table,upcoming,book,stats,audit)
     lines += ["","## Calitatea datelor","", " · ".join(f"{k} {v}" for k,v in audit["counts"].items()),"",
               *audit["warnings"],"", "Ultima salvare locală (UTC)", "",
               *[f"- {k} · {v[:16]}" for k,v in audit["files"].items()],"",
@@ -195,9 +195,11 @@ if __name__ == "__main__":
     cli.add_argument("--historical-xg",action="store_true",help="Non-commercial local use only, see SOURCES.md")
     cli.add_argument('--fpl',action='store_true')
     args = cli.parse_args()
-    args.data.mkdir(parents=True,exist_ok=True)
-    now=datetime.now(timezone.utc)
-    prepared=prepare(args.data,args.season,now,args.refresh,11 if args.benchmark else 1,args.historical_xg,fpl=args.fpl)
-    if args.benchmark:
-        benchmark(args.data,args.season,prepared[0])
-    print(run(args.data,args.season,prepared=prepared))
+    from vault import transaction
+    with transaction(args.data) as stage:
+        now=datetime.now(timezone.utc)
+        prepared=prepare(stage,args.season,now,args.refresh,11 if args.benchmark else 1,args.historical_xg,fpl=args.fpl)
+        if args.benchmark:
+            benchmark(stage,args.season,prepared[0])
+        report=run(stage,args.season,prepared=prepared)
+    print(report)

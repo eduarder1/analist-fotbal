@@ -35,3 +35,17 @@ Elo starts at 1500 with a 55 point home advantage and K=24. Independent Poisson 
 Scenario probabilities use a 0–20 score grid per side reweighted to the adaptive 1/X/2 probabilities. Joint outcomes sum compatible cells. This is a model assumption. Historical prices and predictions may differ from actual pre-match snapshots. The local ledger freezes the first prediction and tracks later price changes. One fictional unit per priced fixture. Reschedules need manual review.
 
 Keep data/ private. This project distributes code only. Check data provider terms before sharing any output. MIT license applies only to original code.
+
+## v1.2 · Backup and quality view
+
+The CLI stages updates in a temporary directory, validates the original forecasts and records file-level changes in data/changes.jsonl. Before each run with existing data it creates a verified ZIP in data/backups/. Archives stay on this device and accumulate until you remove them. A local archive cannot protect against loss of the device.
+
+Restore to a new folder, substituting the archive filename, then inspect the recovered files before using them.
+
+    python vault.py data/backups/ARCHIVE.zip data/recovered
+    python -X utf8 epl.py --data data/recovered
+    python test_vault.py
+
+Concurrent CLI updates are blocked by data/.update.lock. If the process is killed, verify no update is running and check the last archive before clearing a stale lock. Publication rolls back on ordinary file errors but cannot guarantee recovery during a power failure.
+
+Open the Calitatea datelor tab for field coverage, local timestamps and match filters by status and club.
