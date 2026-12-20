@@ -10,7 +10,7 @@ import re
 import shutil
 import os
 
-PATTERN = re.compile(r"(?:[0-9]{4}(?:\.open)?\.(?:csv|json)|(?:evaluation|quality|fpl|players|context)-[0-9]{4}\.json|xg-[0-9]{4}\.csv|(?:verified|espn|profiles|backtest)\.json|fixtures\.csv|details\.json|shots-[0-9]{4}\.csv|metrics\.zip|Analist-fotbal\.html|(?:raport|loturi|tactica)\.md)")
+PATTERN = re.compile(r"(?:[0-9]{4}(?:\.open)?\.(?:csv|json)|(?:evaluation|quality|fpl|players|context|bulletin)-[0-9]{4}\.json|xg-[0-9]{4}\.csv|(?:lineups|verified|espn|profiles|backtest)\.json|fixtures\.csv|details\.json|shots-[0-9]{4}\.csv|metrics\.zip|Analist-fotbal\.html|(?:buletin|raport|loturi|tactica)\.md)")
 
 
 def inventory(root):

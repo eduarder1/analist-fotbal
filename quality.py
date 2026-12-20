@@ -492,6 +492,9 @@ def prepare(folder,year,now,refresh,history=1,archives=False,strict=True,fpl=Fal
     historic_players(folder,year,refresh and fpl,notes)
     from context_epl import context
     context(folder,year,now,fixtures,games,refresh and fpl,notes)
+    if refresh:
+        from briefing import check
+        check(folder,now,fixtures,notes)
     report=audit(folder,year,games,fixtures,notes,now)
     return seasons,fixtures,report
 
