@@ -12,11 +12,11 @@ const card=(title,s)=>'<div class="card"><h2>'+title+'</h2>'+s+'</div>', trio=a=
 const select=(id,opts)=>'<select aria-label="'+id+'" id="'+id+'">'+opts.map((t,i)=>'<option value="'+i+'">'+esc(t)+'</option>').join('')+'</select>'
 const probs=p=>trio(['1 · Gazde','X · Egal','2 · Oaspeți'].map((l,i)=>[l,pct(p[i])]))+'<div class="bar">'+p.map(v=>'<span style="width:'+pct(v)+'"></span>').join('')+'</div>'
 const result=r=>Math.sign(r.score[1]-r.score[0])+1, hit=(r,key='prob')=>r[key].indexOf(Math.max(...r[key]))===result(r)
-const view=$('section'), pages=['Etapa','Scenarii','Echipe','Modele','Istoric','Calitatea datelor','Laborator','Statistici']
+const view=$('section'), pages=['Etapa','Scenarii','Echipe','Modele','Istoric','Calitatea datelor','Laborator','Statistici','Jucători']
 $('#date').textContent='Premier League · '+d.year+'/'+(d.year+1)+' · '+d.stamp
 function openPage(i,k=0){view.onchange=null;
  $('nav').innerHTML=pages.map((t,j)=>'<button class="'+(i===j?'active':'')+'" onclick="openPage('+j+')">'+t+'</button>').join('')
- ;[overview,scenario,team,models,historyPage,qualityPage,lab,advanced][i](k)
+ ;[overview,scenario,team,models,historyPage,qualityPage,lab,advanced,players][i](k)
 }
 function overview(){
  let m=d.next[0],last=rows.slice(-8).reverse()
@@ -68,6 +68,26 @@ function historyPage(){
  table(['Meci','Starea datelor','Data','1','X','2','Final','Evaluare'],a.reverse().map(r=>[esc(r.home+' – '+r.away),r.status,r.date,...r[k].map(pct),r.score.join('–'),hit(r,k)?'<b>Corect</b>':'Eroare']))
  }
  view.onchange=draw;draw()
+}
+function players(){
+ const p=d.players
+ if(!p?.people){view.innerHTML=card('Jucători','Loturile nu au fost importate. Actualizează cu --refresh --fpl.');return}
+ const roles=[...new Set(p.people.map(r=>r.role))]
+ view.innerHTML=card('Loturi · '+p.people.length+' jucători','<p>Fantasy Premier League · '+esc(p.time.slice(0,16))+' UTC · etape încheiate '+p.rounds.join(', ')+'</p><div class="filters">'+select('lot',['Toate echipele',...clubs])+select('post',['Toate posturile',...roles])+select('abs',['Toate stările','Semnalați de FPL','Disponibili'])+'<input id="nume" placeholder="Caută jucător" aria-label="Nume"></div><p>Participare în etapa '+(p.nextRound||'următoare')+' conform FPL. Nu este o probabilitate de titularizare. Minutele recente includ doar Premier League. Punctele FPL descriu forma în jocul fantasy.</p>')+'<div id="roster"></div><div id="profile"></div>'+card('Schimbări de club observate',p.moves.length?table(['Data','Jucător','De la','La'],p.moves.map(([t,n,a,b])=>[t.slice(0,10),esc(n),esc(a),esc(b)])):'Nicio schimbare între importuri.')
+ const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase()
+ function draw(){
+ const team=clubs[$('#lot').value-1],role=roles[$('#post').value-1],flag=+$('#abs').value
+ const list=p.people.filter(r=>(!team||team===r.team)&&(!role||role===r.role)&&(!flag||(flag===2)===(r.state==='Disponibil'))&&norm(r.name+' '+r.short).includes(norm($('#nume').value)))
+ $('#roster').innerHTML=card('Selecție · '+list.length,table(['Jucător','Club','Stare','Participare','Min. recente','Titular recent','Puncte recente','Min. sezon','G + A'],list.map(r=>['<button onclick="playerDetail('+r.id+')">'+esc(r.short)+'</button>',esc(r.team),esc(r.state),r.chance==null?'—':r.chance+'%',r.coverage?r.last:'—',r.coverage?r.recentStarts:'—',r.coverage?r.points:'—',r.minutes,r.goals+r.assists])))
+ $('#profile').innerHTML=''
+ }
+ view.onchange=draw;$('#nume').oninput=draw;draw()
+}
+function playerDetail(id){
+ const r=d.players.people.find(x=>x.id===id)
+ const others=d.players.people.filter(x=>x.team===r.team&&x.role===r.role&&x.id!==id&&x.state==='Disponibil').slice(0,3)
+ $('#profile').innerHTML=card(esc(r.name)+' · '+esc(r.team)+' · '+r.role,trio([['Titularizări',r.starts],['Goluri / pase decisive',r.goals+' / '+r.assists],['xG + xA / 90',r.minutes>=270?((r.xg+r.xa)*90/r.minutes).toFixed(2):'—']])+'<p>'+r.last+' minute în '+r.coverage+' etape acoperite. xG sezon '+r.xg+' · xA '+r.xa+'. Datele de sezon pot include și un fost club.</p><p>Alți jucători disponibili pe același post FPL, după minute · '+(others.map(x=>esc(x.short)).join(', ')||'—')+'</p>')
+ $('#profile').scrollIntoView({block:'center'})
 }
 function advanced(){
  const years=Object.keys(d.seasons).reverse(), fields={S:'Șuturi',ST:'Pe poartă',C:'Cornere',F:'Faulturi',Y:'Galbene',R:'Roșii',HT:'Goluri în prima repriză',SH:'Goluri în a doua repriză',Late:'Goluri după 75:00',Fixed:'Goluri din faze fixe',Poss:'Posesie (%)',PPDA:'PPDA'}

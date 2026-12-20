@@ -26,7 +26,8 @@ def render(folder,year,now,rows,table,upcoming,book,stats,audit):
         seasons[str(season)]=[dict(h=r["home"],a=r["away"],ref=r.get("referee",""),
                               stats=r["stats"],date=r["dt"][:10]) for r in records
                               if r["score"] is not None and r["status"]!="Conflict"]
-    data = dict(seasons=seasons,year=year,stamp=now.astimezone(ZoneInfo("Europe/Bucharest")).strftime("%d.%m.%Y · %H:%M"),
+    from players import display
+    data = dict(players=display(folder,year),seasons=seasons,year=year,stamp=now.astimezone(ZoneInfo("Europe/Bucharest")).strftime("%d.%m.%Y · %H:%M"),
         audit=audit,profiles=profiles,rows=rows,next=upcoming,book=book,stats=stats,
         evaluation=json.loads(benchmark.read_bytes()) if benchmark.exists() else {})
     (folder/"profiles.json").write_text(json.dumps(profiles,indent=2),encoding="utf8")

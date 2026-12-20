@@ -244,7 +244,8 @@ def personal(folder,year,now,refresh,notes,games,fixtures,ref):
             def fetch(name):
                 with urlopen(FPL+name+"/",timeout=15) as response:
                     return json.loads(response.read(5_000_000))
-            teams={r["id"]:club(r["name"]) for r in fetch("bootstrap-static")["teams"]}
+            info=fetch("bootstrap-static")
+            teams={r["id"]:club(r["name"]) for r in info["teams"]}
             clean={}
             for r in fetch("fixtures"):
                 key=teams[r["team_h"]],teams[r["team_a"]]
@@ -263,6 +264,11 @@ def personal(folder,year,now,refresh,notes,games,fixtures,ref):
                 raise ValueError("Incomplete FPL data")
             data=list(clean.values())
             store(path,json.dumps(data).encode())
+            from players import collect
+            try:
+                collect(folder,year,info,fetch,notes)
+            except (ValueError,TypeError,KeyError,OSError) as exc:
+                notes.append(f"Loturi FPL · {exc}")
         except (ValueError,TypeError,KeyError,OSError) as exc:
             notes.append(f"FPL · actualizare respinsă ({exc})")
     finals=[]
