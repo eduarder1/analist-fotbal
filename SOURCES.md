@@ -25,3 +25,5 @@ Pentru fiecare afirmație importantă notează URL-ul articolului, data publică
 La schimbarea sezonului compară lista cu clasamentul oficial înainte de utilizare.
 
 Pentru Manchester City, dacă pagina refuză accesul, folosește profilul clubului pe Premier League și relatări BBC sau Sky, marcate ca surse secundare.
+
+Cu --refresh --historical-xg, rezumatele ESPN pentru meciurile recente pot completa posesia, scorul la pauză și golurile de după 75:00. Pentru sezoanele 2024/25 și 2025/26, fișierele shots.csv oferite de xGTables permit numărarea golurilor din faze fixe și a celor târzii. PPDA provine din arhiva Understat de pe Kaggle. Statisticile descriptive nu intră în predicția aceluiași meci.

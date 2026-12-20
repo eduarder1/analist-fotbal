@@ -55,3 +55,9 @@ Open the Calitatea datelor tab for field coverage, local timestamps and match fi
 The experimental Dixon–Coles model learns attack, defence, league baseline and home advantage from previous match days. It adjusts probabilities for 0–0, 0–1, 1–0 and 1–1 with a bounded online correlation parameter. A separate power calibration uses prior outcomes. All models forecast the entire UK match day before updating. Historical inputs can include later source corrections. The ten-season replay and last two seasons are walk-forward diagnostics, not untouched live trials. Compare Brier and log loss as well as accuracy.
 
 The Laborator tab draws 100,000 reproducible scores per upcoming match from the 0–20 grid. Sampling illustrates the model, not an independent forecast. The original adaptive model still drives the virtual journal. Run python test_dixon.py for numerical tests.
+
+## v1.4 · Match statistics
+
+Open Statistici for season, team, venue and last 5/10/20 filters. Each metric reports coverage. Referee averages cover the selected season, independent of club filters. After an upgrade run the full quick-start command once to regenerate all seasons. Run python test_matchstats.py.
+
+Historical PPDA is a pressing proxy, not a count of pressures. Lower means fewer opponent passes per defensive action. Understat data via Kaggle covers 2016/17 through 2023/24 in the ten-season sample. The 2024/25 and 2025/26 xGTables shot files provide goals from minute 75 onwards and set pieces including penalties. Where ESPN supplies a matched recent full-time event, the optional extended refresh can add possession and scoring times. Missing values are excluded. Post-match statistics are for display only.

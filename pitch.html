@@ -12,11 +12,11 @@ const card=(title,s)=>'<div class="card"><h2>'+title+'</h2>'+s+'</div>', trio=a=
 const select=(id,opts)=>'<select aria-label="'+id+'" id="'+id+'">'+opts.map((t,i)=>'<option value="'+i+'">'+esc(t)+'</option>').join('')+'</select>'
 const probs=p=>trio(['1 · Gazde','X · Egal','2 · Oaspeți'].map((l,i)=>[l,pct(p[i])]))+'<div class="bar">'+p.map(v=>'<span style="width:'+pct(v)+'"></span>').join('')+'</div>'
 const result=r=>Math.sign(r.score[1]-r.score[0])+1, hit=(r,key='prob')=>r[key].indexOf(Math.max(...r[key]))===result(r)
-const view=$('section'), pages=['Etapa','Scenarii','Echipe','Modele','Istoric','Calitatea datelor','Laborator']
+const view=$('section'), pages=['Etapa','Scenarii','Echipe','Modele','Istoric','Calitatea datelor','Laborator','Statistici']
 $('#date').textContent='Premier League · '+d.year+'/'+(d.year+1)+' · '+d.stamp
 function openPage(i,k=0){view.onchange=null;
  $('nav').innerHTML=pages.map((t,j)=>'<button class="'+(i===j?'active':'')+'" onclick="openPage('+j+')">'+t+'</button>').join('')
- ;[overview,scenario,team,models,historyPage,qualityPage,lab][i](k)
+ ;[overview,scenario,team,models,historyPage,qualityPage,lab,advanced][i](k)
 }
 function overview(){
  let m=d.next[0],last=rows.slice(-8).reverse()
@@ -68,6 +68,32 @@ function historyPage(){
  table(['Meci','Starea datelor','Data','1','X','2','Final','Evaluare'],a.reverse().map(r=>[esc(r.home+' – '+r.away),r.status,r.date,...r[k].map(pct),r.score.join('–'),hit(r,k)?'<b>Corect</b>':'Eroare']))
  }
  view.onchange=draw;draw()
+}
+function advanced(){
+ const years=Object.keys(d.seasons).reverse(), fields={S:'Șuturi',ST:'Pe poartă',C:'Cornere',F:'Faulturi',Y:'Galbene',R:'Roșii',HT:'Goluri în prima repriză',SH:'Goluri în a doua repriză',Late:'Goluri după 75:00',Fixed:'Goluri din faze fixe',Poss:'Posesie (%)',PPDA:'PPDA'}
+ view.innerHTML=card('Statistici pe echipă', '<div class="filters">'+select('sezon',years.map(y=>y+' / '+(+y+1)))+'<div id="clubList"></div>'+select('teren',['Toate terenurile','Acasă','Deplasare'])+select('interval',['Sezon','Ultimele 5','Ultimele 10','Ultimele 20'])+'</div>')+'<div id="details"></div>'
+ let games,teams
+ function changeSeason(){
+ games=d.seasons[years[$('#sezon').value]].slice().sort((x,y)=>x.date.localeCompare(y.date))
+ teams=[...new Set(games.flatMap(r=>[r.h,r.a]))].sort()
+ $('#clubList').innerHTML=select('clubStats',teams)
+ }
+ function show(){
+ const team=teams[$('#clubStats').value], venue=+$('#teren').value
+ const list=games.filter(r=>(venue!==2&&r.h===team)||(venue!==1&&r.a===team)).slice(-[0,5,10,20][$('#interval').value])
+ const avg=a=>a.length?(a.reduce((s,x)=>s+x,0)/a.length).toFixed(2):'—'
+ const body=Object.entries(fields).map(([k,label])=>{
+ let sample=list.filter(r=>r.stats[k]), values=sample.map(r=>r.stats[k][+(team===r.a)]),other=sample.map(r=>r.stats[k][+(team===r.h)])
+ return [label,avg(values),avg(other),sample.length+'/'+list.length]
+ })
+ const refs=[...new Set(games.map(r=>r.ref).filter(Boolean))].sort()
+ const byRef=refs.map(name=>{
+ const matches=games.filter(r=>r.ref===name)
+ return [esc(name),matches.length,...['F','Y','R'].map(k=>avg(matches.filter(r=>r.stats[k]).map(r=>r.stats[k][0]+r.stats[k][1])))]
+ }).sort((a,b)=>b[1]-a[1])
+ $('#details').innerHTML=card(esc(team)+' · medii pe meci',table(['Indicator','Echipă','Adversari','Acoperire'],body)+'<p>Fiecare medie folosește doar partidele cu date. PPDA mai mic sugerează presiune mai intensă. Fazele fixe includ penalty-uri. Liniuța înseamnă că lipsesc date.</p>')+card('Arbitri · tot sezonul',table(['Arbitru','Meciuri','Faulturi / meci','Galbene / meci','Roșii / meci'],byRef)+'<p>Profil descriptiv pe întreg campionatul. Partidele fără arbitru identificat sunt excluse.</p>')
+ }
+ changeSeason();show();view.onchange=e=>{if(e.target.id==='sezon')changeSeason();show()}
 }
 function lab(){
  if(!d.next.length){view.innerHTML=card('Laborator','Nu există partide programate în sursă.');return}

@@ -180,7 +180,7 @@ def read(raw,year,now,fixtures=False,ref=None,extra=None,strict=True):
                 candidate=(extra or {}).get(((dt.date()+timedelta(days=1)).isoformat(),h,a))
                 if candidate and candidate[3] and candidate[0]==s:
                     xg,provider=candidate[1],candidate[2]+" (+1 day at midnight)"
-        rows[key] = dict(dt=dt,score=s,odds=odds,sources=sources,issues=issues,stats=stats,xg=xg,provider=provider)
+        rows[key] = dict(dt=dt,score=s,odds=odds,sources=sources,issues=issues,referee=(r.get('Referee') or '').strip(),stats=stats,xg=xg,provider=provider)
     if not fixtures:
         clubs = {t for pair in rows for t in pair}
         if not rows or len(clubs)>20 or (strict and len(rows)>=30 and len(clubs)!=20) or (strict and year<now.year-(now.month<7) and (len(rows)!=380 or len(clubs)!=20)):
@@ -387,7 +387,7 @@ def audit(folder,year,games,fixtures,notes,now):
                                 sources=r["sources"],missing=["FT"]))
     counts=Counter(r["status"] for r in records)
     files={}
-    for name in (code(year)+".csv",code(year)+".open.json","fixtures.csv","verified.json","espn.json","metrics.zip","xg-2024.csv","xg-2025.csv",f"fpl-{year}.json"):
+    for name in (code(year)+".csv",code(year)+".open.json","fixtures.csv","verified.json","espn.json","metrics.zip","details.json","shots-2024.csv","shots-2025.csv","xg-2024.csv","xg-2025.csv",f"fpl-{year}.json"):
         path=folder/name
         if path.exists():
             stamp=datetime.fromtimestamp(path.stat().st_mtime,timezone.utc)
@@ -443,8 +443,7 @@ def prepare(folder,year,now,refresh,history=1,archives=False,strict=True,fpl=Fal
     for y in range(year-history,year+1):
         games,ref=season(folder,y,now,refresh,extra,notes,strict)
         seasons[y]=games
-        if y!=year:
-            audit(folder,y,games,{},list(notes),now)
+
     path=folder/"fixtures.csv"
     def schedule(raw):
         rows=read(raw,year,now,fixtures=True)
@@ -478,6 +477,11 @@ def prepare(folder,year,now,refresh,history=1,archives=False,strict=True,fpl=Fal
     for key,r in games.items():
         if "conflict" in r["issues"]:
             notes.append(f"{key} · conflict de rezultat, exclus")
+    from matchstats import enrich_games
+    enrich_games(folder,seasons,year,refresh and archives,dict(warnings=notes))
+    for y,prior in seasons.items():
+        if y!=year:
+            audit(folder,y,prior,{},[],now)
     report=audit(folder,year,games,fixtures,notes,now)
     return seasons,fixtures,report
 

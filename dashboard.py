@@ -17,7 +17,16 @@ def render(folder,year,now,rows,table,upcoming,book,stats,audit):
                 goals=g,against=c,pts=3 if g>c else int(g==c),xg=r["xg"][::1-2*i] if r["xg"] else None))
         profiles[club] = dict(table=table[club],games=games)
     benchmark = folder/f"evaluation-{year}.json"
-    data = dict(year=year,stamp=now.astimezone(ZoneInfo("Europe/Bucharest")).strftime("%d.%m.%Y · %H:%M"),
+    seasons={}
+    for source in sorted(folder.glob("quality-????.json"),reverse=True):
+        season=int(source.stem[-4:])
+        if not year-10<=season<=year:
+            continue
+        records=json.loads(source.read_bytes())["records"]
+        seasons[str(season)]=[dict(h=r["home"],a=r["away"],ref=r.get("referee",""),
+                              stats=r["stats"],date=r["dt"][:10]) for r in records
+                              if r["score"] is not None and r["status"]!="Conflict"]
+    data = dict(seasons=seasons,year=year,stamp=now.astimezone(ZoneInfo("Europe/Bucharest")).strftime("%d.%m.%Y · %H:%M"),
         audit=audit,profiles=profiles,rows=rows,next=upcoming,book=book,stats=stats,
         evaluation=json.loads(benchmark.read_bytes()) if benchmark.exists() else {})
     (folder/"profiles.json").write_text(json.dumps(profiles,indent=2),encoding="utf8")

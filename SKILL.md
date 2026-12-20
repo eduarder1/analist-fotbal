@@ -16,3 +16,5 @@ For reports use the same project folder across runs. If workspace has analist-fo
 Use virtual records only. Never disclose local history, interact with betting accounts or guarantee outcomes.
 
 For data quality questions use the Calitatea datelor tab or read quality-YYYY.json. CLI runs create local data/backups snapshots and data/changes.jsonl. Restore only to a new folder with vault.py. Never overwrite the original ledger during recovery.
+
+Use Laborator for pre-match experimental Dixon–Coles and calibrated probabilities. Compare against adaptive and Elo on the same dates. Distinguish the exact result probabilities from Monte Carlo sampling. The new projections never replace earlier ledger entries. In Statistici, give the season and denominator for each requested metric. Avoid inferring pressing or possession from goals or shots. Use the complete benchmark after a version upgrade.
