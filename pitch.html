@@ -20,7 +20,7 @@ function openPage(i,k=0){view.onchange=null;
 }
 function overview(){
  let m=d.next[0],last=rows.slice(-8).reverse()
- view.innerHTML=(m?'<article><div class="line"><small>Urmează · '+m.time+'</small><button onclick="openPage(1)">Explorează scenarii ↗</button></div><h1>'+esc(m.match)+'</h1>'+probs(m.prob)+'<p>Estimare adaptivă actuală · '+d.next.length+' meciuri viitoare în sursă</p></article>':'<article>Fără meciuri viitoare în fișierul curent.</article>')+
+ view.innerHTML=(m?'<article><div class="line"><small>Urmează · '+m.time+'</small><button onclick="openPage(1)">Explorează scenarii ↗</button></div><h1>'+esc(m.match)+'</h1>'+probs(m.prob)+'<p>Estimare adaptivă actuală · meciuri viitoare în sursă · '+d.next.length+'</p></article>':'<article>Fără meciuri viitoare în fișierul curent.</article>')+
  '<div class="grid">'+card('Clasament',table(['Club','M','Goluri','Pct','Forma'],clubs.map((c,i)=>{let [p,diff,g,n,f]=d.profiles[c].table;return [(i+1)+' <button onclick="openPage(2,'+i+')">'+esc(c)+'</button>',n,g+'–'+(g-diff),'<b>'+p+'</b>',form(f)]})))+
  '<div>'+card('Ultimele rezultate',table(['Gazde','Scor','Oaspeți'],last.map(r=>[esc(r.home),'<b>'+r.score.join('–')+'</b>',esc(r.away)])))+
  card('Jurnal înainte de start',Object.entries(d.book).map(([m,r])=>'<h3>'+esc(m)+'</h3>'+esc(r.model||'Elo v0.1')+' · '+(r.score?r.score.join('–'):'în așteptare')+probs(r.prob)).join('')||'Nicio estimare salvată')+'</div></div>'
@@ -51,7 +51,7 @@ function models(){
  let bins=Array.from({length:10},()=>[])
  rows.forEach(r=>r.prob.forEach((v,i)=>bins[Math.min(9,Math.floor(v*10))].push([v,+(result(r)===i)])))
  view.innerHTML=card('Sezon curent · test retrospectiv',comparison(d.stats)+'<p>Precizia măsoară prima alegere. Brier și log loss măsoară eroarea probabilităților, unde mai mic e mai bine. X estimate reprezintă suma probabilităților de egal.</p>')+
- (d.evaluation.total?card('Cinci sezoane complete',select('an',Object.keys(d.evaluation).reverse())+'<div id="bench"></div>'):'')+
+ (d.evaluation.total?card('Sezoane complete',select('an',Object.keys(d.evaluation).reverse())+'<div id="bench"></div>'):'')+
  card('Calibrare · model adaptiv',table(['Interval','Estimări','Medie estimată','Frecvență reală'],bins.map((a,i)=>a.length?[10*i+'–'+(i+1)*10+'%',a.length,...[0,1].map(j=>pct(a.reduce((s,r)=>s+r[j],0)/a.length))]:null).filter(Boolean)))
  if($('#an')){let years=Object.keys(d.evaluation).reverse();$('#an').onchange=()=>$('#bench').innerHTML=comparison(d.evaluation[years[$('#an').value]]);$('#an').onchange()}
 }
@@ -65,10 +65,9 @@ function historyPage(){
  a.forEach((r,i)=>{hits+=hit(r,k);points.push([i,hits/(i+1)])})
  $('#log').innerHTML='<p>'+hits+' din '+a.length+' corecte · Evoluția preciziei cumulative pe selecția afișată</p>'+
  '<svg viewBox="0 0 760 118"><path d="M0 55H760" stroke="#51616b" stroke-dasharray="4 5"/><polyline fill="none" stroke="#bcfa73" stroke-width="2.5" points="'+points.map(([i,v])=>i*755/Math.max(1,a.length-1)+','+(105-100*v)).join(' ')+'"/></svg>'+
- table(['Meci','Data','1','X','2','Final','Evaluare'],a.reverse().map(r=>[esc(r.home+' – '+r.away),r.date,...r[k].map(pct),r.score.join('–'),hit(r,k)?'<b>Corect</b>':'Eroare']))
+ table(['Meci','Starea datelor','Data','1','X','2','Final','Evaluare'],a.reverse().map(r=>[esc(r.home+' – '+r.away),r.status,r.date,...r[k].map(pct),r.score.join('–'),hit(r,k)?'<b>Corect</b>':'Eroare']))
  }
  view.onchange=draw;draw()
 }
 openPage(0)
 </script></html>
-

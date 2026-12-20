@@ -7,9 +7,24 @@ A free, Romanian-language Premier League dashboard and three local Codex skills.
 Use Python 3.11+ with IANA time zone data (on Windows, run python -m pip install tzdata if missing). From the repository directory run
 
     python -X utf8 test_epl.py
-    python -X utf8 epl.py --season 2026 --refresh --benchmark
+    python -X utf8 test_quality.py
+    python -X utf8 epl.py --season 2026 --refresh --benchmark --fpl --historical-xg
 
-Open data/Analist-fotbal.html. Pass the season start year. Omit --refresh for offline use and --benchmark to skip the five-season comparison. The initial benchmark needs six completed seasons and the active season. Use python install.py to install the three skills in ~/.agents/skills. Existing skill directories are never overwritten. Start a new Codex turn in this project and ask “Flashscore”, “Analizează etapa”, “Chelsea”, “Cum stăm?” or “Unde am greșit?”.
+Open data/Analist-fotbal.html. Pass the season start year. Omit --refresh for offline use and --benchmark to skip the ten-season comparison. The initial benchmark needs eleven completed seasons and the active season. Use python install.py to install the three skills in ~/.agents/skills. Existing skill directories are never overwritten. Start a new Codex turn in this project and ask “Flashscore”, “Analizează etapa”, “Chelsea”, “Cum stăm?” or “Unde am greșit?”.
+
+## v1.1 · Data quality
+
+See [SOURCES.md](SOURCES.md) for source roles, attribution and access limits. The example uses optional personal-use FPL checks and historical xG archives. Omit those flags to skip fetching those sources. Previously downloaded files are still used offline. --refresh fetches the latest available results and fixtures on demand. No background polling. Archive sources are reused once validated.
+
+Each data/quality-YYYY.json includes local cache timestamps in UTC, source names, issue details, missing fields and per-match status. Cache modification time is not the publisher's last update. A verified score requires agreement on the teams, day and goals between at least two sources. Different outlets can share an upstream supplier. Match statistics are checked for consistency, not independently certified.
+
+- Verificat · matching results with all tracked statistics present
+- Parțial · matching results with missing or rejected statistics
+- Neverificat · only one result source
+- Conflict · conflicting result or schedule, excluded from calculations
+- Indisponibil · no confirmed final score yet
+
+Statistics keys S, ST, F, C, Y, R and HT denote shots, shots on target, fouls, corners, yellow and red cards and half-time score. Historical dates use London time. The 2019/20 season includes July 2020. A 2015–17 Understat midnight date one day after an evening kickoff is accepted only with matching teams and score and is flagged in provider. Malformed imports fall back to valid local files where available. Resolve conflicting reports before relying on output.
 
 ## Methods and limitations
 

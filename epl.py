@@ -1,31 +1,15 @@
 """Offline-first Premier League paper simulation."""
 import argparse
-from models import Adaptive, poisson, Form, metrics, blend, xg_map
-import csv
-import io
+from models import Adaptive, poisson, Form, metrics, blend
+from quality import prepare, pairs, code
 import json
 from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
-from urllib.request import urlopen
 from zoneinfo import ZoneInfo
 
 LABELS = "1X2"
 LONDON = ZoneInfo("Europe/London")
-
-
-def parse(raw, fixtures=False):
-    rows = []
-    for r in csv.DictReader(io.StringIO(raw.decode("utf-8-sig", errors="replace"))):
-        if r.get("Div") != "E0":
-            continue
-        dt = datetime.strptime(r["Date"]+" "+r["Time"], "%d/%m/%Y %H:%M").replace(tzinfo=LONDON)
-        odds = [float(r.get("Avg"+side) or 0) for side in "HDA"]
-        score = None if fixtures else [int(r["FTHG"]), int(r["FTAG"])]
-        rows.append((dt, r["HomeTeam"], r["AwayTeam"], score, odds))
-    if not rows and not fixtures:
-        raise ValueError("No E0 results")
-    return sorted(rows)
 
 
 def forecast(ratings, home, away):
@@ -68,50 +52,32 @@ def save(path, content):
     tmp.replace(path)
 
 
-def run(folder, year, refresh=False, now=None):
+def run(folder, year, refresh=False, now=None, prepared=None):
     folder.mkdir(parents=True, exist_ok=True)
-    seasons = [f"{y%100:02}{(y+1)%100:02}" for y in (year-1,year)]
-    sets = []
-    for name in seasons+["fixtures"]:
-        path = folder/(name+".csv")
-        fixture = name == "fixtures"
-        url = "https://www.football-data.co.uk/"+("fixtures.csv" if fixture else f"mmz4281/{name}/E0.csv")
-        if refresh:
-            with urlopen(url, timeout=25) as response:
-                raw = response.read()
-            if b"HomeTeam,AwayTeam" not in raw:
-                raise ValueError("Invalid CSV from "+url)
-        else:
-            raw = path.read_bytes()
-        sets.append(parse(raw, fixture))
-        if refresh:
-            save(path, raw)
     now = now or datetime.now(timezone.utc)
-    prev, current, fixtures = sets
-    verified = folder/"verified.json"
-    known = {(h,a) for _,h,a,_,_ in current}
-    sources = set()
-    if verified.exists():
-        for item in json.loads(verified.read_text(encoding="utf-8-sig")):
-            dt = datetime.fromisoformat(item["kickoff"]).astimezone(LONDON)
-            pair = item["home"], item["away"]
-            if dt >= now or dt.year-(dt.month<7)!=year or pair in known:
-                continue
-            score = item["score"]
-            if len(score)!=2 or not all(type(g) is int and g>=0 for g in score):
-                raise ValueError("Invalid final score")
-            current.append((dt,*pair,score,[0]*3))
-            sources.add(item["url"])
-            known.add(pair)
-        current.sort()
+    if prepared is None:
+        prepared = prepare(folder,year,now,refresh)
+    archive, upcoming_rows, audit = prepared
+    seasons = [code(year-1),code(year)]
+    prev,current,fixtures = pairs(archive[year-1]),pairs(archive[year]),pairs(upcoming_rows)
+    known = set(archive[year])
+    sources = {link for r in archive[year].values() for link in r.get("links",[])}
+    for item in audit['records']:
+        if item['score'] is not None:
+            archive[year][item['home'],item['away']]['status']=item['status']
     ratings = defaultdict(lambda: 1500.)
     table = defaultdict(lambda: [0,0,0,0,""])
     history = []
     ledger = folder/(seasons[1]+".json")
     book = json.loads(ledger.read_text(encoding="utf8")) if ledger.exists() else {}
+    for (home,away),row in archive[year].items():
+        entry=book.get(home+" vs "+away)
+        if entry and (row["issues"] or entry["kickoff"]!=row["dt"].isoformat()):
+            entry.pop("score",None)
+            entry["rescheduled"]=True
     form = Form()
     model = Adaptive()
-    quality = xg_map([folder/(name+".csv") for name in seasons])
+    quality = {(r["dt"],h,a):r["xg"] for y in (year-1,year) for (h,a),r in archive[y].items()}
     for dt,h,a,s,o in prev+current:
         if dt >= now:
             continue
@@ -120,12 +86,12 @@ def run(folder, year, refresh=False, now=None):
         goals = poisson(*rates)
         prediction = model.predict(p,goals,rates)
         model.observe(outcome(s))
-        xg = quality.get((dt.strftime("%d/%m/%Y"),h,a))
+        xg = quality.get((dt,h,a))
         form.update(h,a,s,xg)
         learn(ratings,h,a,s,p)
-        if dt.year-(dt.month < 7) != year:
+        if (h,a) not in archive[year] or archive[year][h,a]['dt']!=dt:
             continue
-        history.append(dict(ticket(prediction,o),mix=blend(p,goals),rates=rates,elo=p,poisson=goals,xg=xg,score=s,date=dt.date().isoformat(),home=h,away=a))
+        history.append(dict(ticket(prediction,o),status=archive[year][h,a]['status'],mix=blend(p,goals),rates=rates,elo=p,poisson=goals,xg=xg,score=s,date=dt.date().isoformat(),home=h,away=a))
         key = h+" vs "+a
         if key in book and book[key]["kickoff"] == dt.isoformat():
             book[key]["score"] = s
@@ -155,7 +121,7 @@ def run(folder, year, refresh=False, now=None):
         rates = form.rates(h,a)
         p = model.predict(p,poisson(*rates),rates)
         upcoming.append(dict(match=key,rates=rates,time=dt.astimezone(ZoneInfo("Europe/Bucharest")).strftime("%d.%m %H:%M"),prob=p))
-        r = book.setdefault(key,dict(ticket(p,o),model="Analist fotbal 1.0",kickoff=dt.isoformat(),created=now.isoformat(),quotes=[]))
+        r = book.setdefault(key,dict(ticket(p,o),model="Analist fotbal 1.1",kickoff=dt.isoformat(),created=now.isoformat(),quotes=[]))
         if r["kickoff"] != dt.isoformat():
             r["rescheduled"] = True
         elif not r["quotes"] or r["quotes"][-1][1]!=o:
@@ -188,40 +154,36 @@ def run(folder, year, refresh=False, now=None):
         lines.append(f"- {name} · precizie {m['accuracy']:.1%} · Brier {m['brier']:.4f} · egaluri estimate {m['expected']:.1f} din {m['actual']} observate")
     if history:
         render(folder,year,now,history,table,upcoming,book,stats)
+    lines += ["","## Calitatea datelor","", " · ".join(f"{k} {v}" for k,v in audit["counts"].items()),"",
+              *audit["warnings"],"", "Ultima salvare locală (UTC)", "",
+              *[f"- {k} · {v[:16]}" for k,v in audit["files"].items()],"",
+              "| Meci | Stare | Surse | Lipsuri |","|---|---|---|---|",
+              *[f"| {r['home']} – {r['away']} | {r['status']} | {', '.join(r['sources'])} | {', '.join(r['missing']) or '—'} |" for r in audit["records"]],"",
+              "Date xG istorice opționale · Understat prin Kaggle și xGTables."]
     report = "\n".join(lines)
     save(folder/"raport.md",report.encode())
     return report
 
 
-def benchmark(folder,year,refresh):
+def benchmark(folder,year,archive):
     import tempfile
-    import shutil
+    from quality import audit
     results = {}
     all_rows = []
-    folder.mkdir(exist_ok=True,parents=True)
-    for y in range(year-6,year):
-        code = f"{y%100:02}{(y+1)%100:02}"
-        target = folder/(code+".csv")
-        if refresh and not target.exists():
-            with urlopen(f"https://www.football-data.co.uk/mmz4281/{code}/E0.csv",timeout=30) as resp:
-                data = resp.read()
-            if len(parse(data))!=380:
-                raise ValueError(code)
-            save(target,data)
     with tempfile.TemporaryDirectory() as tmp:
         temp = Path(tmp)
-        (temp/"fixtures.csv").write_text("Div,HomeTeam,AwayTeam")
-        for path in folder.glob("????.csv"):
-            shutil.copy(path,temp/path.name)
-        for y in range(year-5,year):
-            run(temp,y)
-            rows = json.loads((temp/"backtest.json").read_bytes())
-            assert len(rows)==380
+        for y in range(year-10,year):
+            report=audit(temp,y,archive[y],{},[],datetime.now(timezone.utc))
+            if report["counts"]["Conflict"] or len(archive[y])!=380:
+                raise ValueError(f"Unresolved conflicts or incomplete season {y}")
+            run(temp,y,prepared=(archive,{},report))
+            rows=json.loads((temp/"backtest.json").read_bytes())
+            if len(rows)!=380:
+                raise ValueError(f"Missing matches {y}")
             all_rows.extend(rows)
-            results[str(y)] = metrics(rows)
-    results["total"] = metrics(all_rows)
+            results[str(y)]=metrics(rows)
+    results["total"]=metrics(all_rows)
     save(folder/f"evaluation-{year}.json",json.dumps(results,indent=2).encode())
-    print(results["total"])
 
 
 if __name__ == "__main__":
@@ -230,11 +192,12 @@ if __name__ == "__main__":
     cli.add_argument("--season",type=int,default=2026)
     cli.add_argument("--refresh",action="store_true")
     cli.add_argument("--benchmark",action="store_true")
+    cli.add_argument("--historical-xg",action="store_true",help="Non-commercial local use only, see SOURCES.md")
+    cli.add_argument('--fpl',action='store_true')
     args = cli.parse_args()
+    args.data.mkdir(parents=True,exist_ok=True)
+    now=datetime.now(timezone.utc)
+    prepared=prepare(args.data,args.season,now,args.refresh,11 if args.benchmark else 1,args.historical_xg,fpl=args.fpl)
     if args.benchmark:
-        benchmark(args.data,args.season,args.refresh)
-    print(run(args.data,args.season,args.refresh))
-
-
-
-
+        benchmark(args.data,args.season,prepared[0])
+    print(run(args.data,args.season,prepared=prepared))

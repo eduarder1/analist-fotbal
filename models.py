@@ -1,19 +1,6 @@
 from collections import defaultdict
 from math import exp, log
 from statistics import mean
-import csv
-
-
-def xg_map(files):
-    out = {}
-    for path in files:
-        with path.open(encoding="utf-8-sig",errors="replace") as stream:
-            for row in csv.DictReader(stream):
-                if row.get("HxG") and row.get("AxG"):
-                    out[row["Date"],row["HomeTeam"],row["AwayTeam"]] = [float(row[k]) for k in ("HxG","AxG")]
-    return out
-
-
 def poisson(h,a):
     def masses(rate):
         p = [exp(-rate)]

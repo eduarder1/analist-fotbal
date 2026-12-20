@@ -14,7 +14,8 @@ with TemporaryDirectory() as tmp:
     fixture = "E0,01/12/2026,15:00,B,A,,,2,3,4\n"
     (folder/"fixtures.csv").write_text(header+fixture)
     def run(day):
-        return epl.run(folder,2026,now=datetime(2026,12,day,14,tzinfo=timezone.utc))
+        now=datetime(2026,12,day,14,tzinfo=timezone.utc)
+        return epl.run(folder,2026,now=now,prepared=epl.prepare(folder,2026,now,False,strict=False))
     assert "1 în așteptare" in run(1)
     ledger = folder/"2627.json"
     frozen = ledger.read_bytes()
