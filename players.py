@@ -26,9 +26,10 @@ def roster(info,rounds):
         chance=r["chance_of_playing_next_round"]
         if chance is not None:
             numeric([chance],0,100)
-        people.append(dict(id=pid,name=(r["first_name"]+" "+r["second_name"]).strip(),
+        people.append(dict(id=pid,code=int(r['code']),name=(r["first_name"]+" "+r["second_name"]).strip(),
             short=r["web_name"],team=teams[r["team"]],role=ROLES[r["element_type"]],
             state=STATE.get(r["status"],"Necunoscut"),chance=chance,
+            extra={key:float(r[key]) for key in ("yellow_cards","red_cards","saves","clean_sheets","tackles","recoveries","defensive_contribution","expected_goals_conceded","total_points","penalties_saved","penalties_missed","own_goals","goals_conceded","clearances_blocks_interceptions","bonus") if r.get(key) not in (None,'','None')},
             minutes=mins,starts=starts,goals=g,assists=a,xg=xg,xa=xa,
             last=sum(v[0] for v in samples),recentStarts=sum(v[1] for v in samples),
             points=sum(v[2] for v in samples),coverage=len(samples),joined=r.get("team_join_date")))

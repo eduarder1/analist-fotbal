@@ -488,6 +488,10 @@ def prepare(folder,year,now,refresh,history=1,archives=False,strict=True,fpl=Fal
     for y,prior in seasons.items():
         if y!=year:
             audit(folder,y,prior,{},[],now)
+    from history_fpl import historic_players
+    historic_players(folder,year,refresh and fpl,notes)
+    from context_epl import context
+    context(folder,year,now,fixtures,games,refresh and fpl,notes)
     report=audit(folder,year,games,fixtures,notes,now)
     return seasons,fixtures,report
 
