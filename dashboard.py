@@ -27,10 +27,20 @@ def render(folder,year,now,rows,table,upcoming,book,stats,audit):
                               stats=r["stats"],date=r["dt"][:10]) for r in records
                               if r["score"] is not None and r["status"]!="Conflict"]
     from players import display
-    data = dict(players=display(folder,year),seasons=seasons,year=year,stamp=now.astimezone(ZoneInfo("Europe/Bucharest")).strftime("%d.%m.%Y · %H:%M"),
+    from quality import load
+    data = dict(context=load(folder/f'context-{year}.json',{}).get('matches',{}),players=display(folder,year),seasons=seasons,year=year,stamp=now.astimezone(ZoneInfo("Europe/Bucharest")).strftime("%d.%m.%Y · %H:%M"),
         audit=audit,profiles=profiles,rows=rows,next=upcoming,book=book,stats=stats,
         evaluation=json.loads(benchmark.read_bytes()) if benchmark.exists() else {})
     (folder/"profiles.json").write_text(json.dumps(profiles,indent=2),encoding="utf8")
+    from history_fpl import windows,combine
+    from review import review
+    data["review"]=review(rows,book)
+    data["windows"]=windows(folder,year,data["players"].get("people",[]))
+    data["combined"]={}
+    for n in (2,3):
+        keys=[str(year-i) for i in range(n)]
+        if all(data["windows"].get(k) for k in keys):
+            data["combined"][str(n)]=combine({k:data["windows"][k] for k in keys})
     page = Path(__file__).with_name("pitch.html").read_text(encoding="utf8")
     (folder/"Analist-fotbal.html").write_text(page.replace("__DATA__",json.dumps(data).replace("<",r"\u003c")),encoding="utf8")
 

@@ -27,3 +27,8 @@ La schimbarea sezonului compară lista cu clasamentul oficial înainte de utiliz
 Pentru Manchester City, dacă pagina refuză accesul, folosește profilul clubului pe Premier League și relatări BBC sau Sky, marcate ca surse secundare.
 
 Cu --refresh --historical-xg, rezumatele ESPN pentru meciurile recente pot completa posesia, scorul la pauză și golurile de după 75:00. Pentru sezoanele 2024/25 și 2025/26, fișierele shots.csv oferite de xGTables permit numărarea golurilor din faze fixe și a celor târzii. PPDA provine din arhiva Understat de pe Kaggle. Statisticile descriptive nu intră în predicția aceluiași meci.
+
+## Jucători și context
+- [Fantasy Premier League](https://fantasy.premierleague.com/) și [arhive FPL Vaastav](https://github.com/vaastav/Fantasy-Premier-League) pentru loturi, sezoane și indicatorii individuali. Pentru comparații folosește codul stabil și precizează minutele. Verifică separat când cifrele apar diferite între agregate și etape.
+- [ESPN](https://www.espn.com/soccer/) pentru programul recent al echipelor. Datele pot fi incomplete.
+- [Open-Meteo](https://open-meteo.com/) pentru prognoze locale la coordonate aproximative, cu atribuire [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Consultă condițiile serviciului gratuit pentru uz necomercial.

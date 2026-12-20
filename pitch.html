@@ -12,11 +12,11 @@ const card=(title,s)=>'<div class="card"><h2>'+title+'</h2>'+s+'</div>', trio=a=
 const select=(id,opts)=>'<select aria-label="'+id+'" id="'+id+'">'+opts.map((t,i)=>'<option value="'+i+'">'+esc(t)+'</option>').join('')+'</select>'
 const probs=p=>trio(['1 · Gazde','X · Egal','2 · Oaspeți'].map((l,i)=>[l,pct(p[i])]))+'<div class="bar">'+p.map(v=>'<span style="width:'+pct(v)+'"></span>').join('')+'</div>'
 const result=r=>Math.sign(r.score[1]-r.score[0])+1, hit=(r,key='prob')=>r[key].indexOf(Math.max(...r[key]))===result(r)
-const view=$('section'), pages=['Etapa','Scenarii','Echipe','Modele','Istoric','Calitatea datelor','Laborator','Statistici','Jucători']
+const view=$('section'), pages=['Etapa','Scenarii','Echipe','Modele','Istoric','Calitatea datelor','Laborator','Statistici','Jucători','Context','Top jucători','Evaluare']
 $('#date').textContent='Premier League · '+d.year+'/'+(d.year+1)+' · '+d.stamp
 function openPage(i,k=0){view.onchange=null;
  $('nav').innerHTML=pages.map((t,j)=>'<button class="'+(i===j?'active':'')+'" onclick="openPage('+j+')">'+t+'</button>').join('')
- ;[overview,scenario,team,models,historyPage,qualityPage,lab,advanced,players][i](k)
+ ;[overview,scenario,team,models,historyPage,qualityPage,lab,advanced,players,matchContext,leaders,reviewPage][i](k)
 }
 function overview(){
  let m=d.next[0],last=rows.slice(-8).reverse()
@@ -35,7 +35,7 @@ function scenario(){
  u.forEach((p,i)=>v.forEach((q,j)=>{let r=Math.sign(j-i)+1;sums[r]+=p*q;cells.push({i,j,r,p:p*q})}))
  let valid=cells.filter(({i,j,r})=>(!a||a===r+1)&&[true,i+j<3,i+j>=3,i+j>=4][b]&&[true,i*j>0,i*j===0][c])
  valid.forEach(x=>x.p*=m.prob[x.r]/sums[x.r]);valid.sort((x,y)=>y.p-x.p)
- $('#calc').innerHTML='<div class="grid">'+card('Probabilitate comună','<div class="big">'+pct(valid.reduce((s,x)=>s+x.p,0))+'</div><p>Adunăm șansele scorurilor compatibile. Rezultatul și numărul de goluri depind unul de altul.</p>'+probs(m.prob)+'<small>Distribuția inițială 1 / X / 2</small>')+card('Scoruri compatibile',valid.slice(0,6).map(x=>'<div class="line"><b>'+x.i+' – '+x.j+'</b>'+pct(x.p)+'</div><div class="bar"><span style="width:'+pct(x.p/valid[0].p)+'"></span></div>').join('')||'Condițiile se exclud reciproc.')+'</div>'
+ const joint=valid.reduce((s,x)=>s+x.p,0);$('#calc').innerHTML='<div class="grid">'+card('Probabilitate comună','<div class="big">'+pct(joint)+'</div><p>Cotă teoretică fără marjă · '+(joint>0?(1/joint).toFixed(2):'—')+'</p><p>Este inversul probabilității estimate. Nu este o ofertă de la o casă de pariuri.</p><p>Adunăm șansele scorurilor compatibile. Rezultatul și numărul de goluri depind unul de altul.</p>'+probs(m.prob)+'<small>Distribuția inițială 1 / X / 2</small>')+card('Scoruri compatibile',valid.slice(0,6).map(x=>'<div class="line"><b>'+x.i+' – '+x.j+'</b>'+pct(x.p)+'</div><div class="bar"><span style="width:'+pct(x.p/valid[0].p)+'"></span></div>').join('')||'Condițiile se exclud reciproc.')+'</div>'
  }
  view.onchange=calc;calc()
 }
@@ -68,6 +68,61 @@ function historyPage(){
  table(['Meci','Starea datelor','Data','1','X','2','Final','Evaluare'],a.reverse().map(r=>[esc(r.home+' – '+r.away),r.status,r.date,...r[k].map(pct),r.score.join('–'),hit(r,k)?'<b>Corect</b>':'Eroare']))
  }
  view.onchange=draw;draw()
+}
+function reviewPage(){
+ const r=d.review,p=r.prospective
+ const report=v=>v?trio([['Meciuri',v.n],['Precizie',pct(v.accuracy)],['Brier',v.brier.toFixed(4)]]):'<p>Nicio predicție încheiată în acest grup.</p>'
+ view.innerHTML='<article><small>Înregistrate înainte de start</small><h1>Evaluare</h1>'+report(p.all)+'<p>'+ (p.passed?'Candidatul a trecut pragul de evaluare. Revizuire necesară înainte de adoptare.':'Modelul rămâne neschimbat. Cerem minimum 100 de partide comune și erori Brier și log loss mai mici.')+'</p></article>'+
+ '<div class="grid">'+card('Original · meciuri comune',report(p.original))+card('DC calibrat · aceleași meciuri',report(p.candidate))+'</div>'+
+ card('Predicții încheiate',table(['Data','Meci','Estimat','Real'],p.journal.map(([date,m,a,b])=>[date,esc(m),a,b])))+
+ card('Retrospectiv · modelul adaptiv','<p>Egaluri estimate '+r.draws[0].toFixed(1)+' · observate '+r.draws[1]+'. O diferență pozitivă în tabel indică mai multe victorii estimate decât realizate. Eșantioanele mici nu dovedesc o eroare sistematică.</p>'+table(['Club','M','Victorii estimate','Reale','Diferență'],r.bias.map(([c,n,e,a,b])=>[esc(c),n,e.toFixed(2),a,b.toFixed(2)])))+
+ card('Test retrospectiv săptămânal',table(['Săptămâna','Meciuri','Precizie','Brier','Log loss'],r.weeks.slice().reverse().map(([w,v])=>[w,v.n,pct(v.accuracy),v.brier.toFixed(4),v.loss.toFixed(4)])))
+}
+function leaders(){
+ let people=d.windows[String(d.year)]||[]
+ if(!people.length){view.innerHTML=card('Clasament','Importă loturile prin --refresh --fpl.');return}
+ const metrics={goals:'Goluri',assists:'Pase decisive FPL',ga:'Goluri + pase decisive',minutes:'Minute jucate',starts:'Titularizări',xa:'xA · creație',xg:'xG · ocazii proprii',involvement:'xG + xA',finish:'Goluri − xG',creation:'Pase decisive − xA',tackles:'Tacklinguri',recoveries:'Recuperări',defensive_contribution:'Contribuții defensive',expected_goals_conceded:'xG primite',clean_sheets:'Meciuri fără gol primit',saves:'Parade',yellow_cards:'Galbene',red_cards:'Roșii',total_points:'Puncte FPL',penalties_saved:'Penalty-uri apărate',penalties_missed:'Penalty-uri ratate',own_goals:'Autogoluri',goals_conceded:'Goluri primite',clearances_blocks_interceptions:'Degajări, blocaje și intercepții',bonus:'Bonus FPL'}
+ const seasonName=y=>y+'/'+String(+y+1).slice(-2)
+ const periods=Object.keys(d.windows).sort().reverse().filter(k=>d.windows[k].length).map(k=>[seasonName(k)+(k==d.year?' · în curs':''),d.windows[k]])
+ for(let n of [2,3])if(d.combined[n])periods.push(['Ultimele '+n+' · '+seasonName(d.year-n+1)+' – '+seasonName(d.year),d.combined[n]])
+ const roles=['Portar' ,'Fundaș','Mijlocaș','Atacant']
+ view.innerHTML='<article><small>Premier League · Fantasy Premier League · '+d.players.time.slice(0,16)+' UTC</small><h1>Clasamentul jucătorilor</h1><p>xG descrie calitatea șuturilor proprii. xA măsoară contribuția paselor la ocaziile colegilor. xG + xA combină cele două.</p></article>'+
+ card('Compară jucătorii','<div class="filters">'+[['period','Sezon',periods.map(r=>r[0])],['indicator','Indicator',Object.values(metrics)],['unit','Valori',['Total sezon','La 90 de minute']],['cut','Minimum minute',['450','900','1350','180','1']],['position','Post',['Toate',...roles]],['side','Club',['Toate',...new Set(periods.flatMap(p=>p[1].map(r=>r.team)).sort())]],['sortare','Ordine',['Descrescător','Crescător']]].map(([id,l,a])=>'<label>'+l+select(id,a)+'</label>').join('')+'<label>Caută<input id="searchPlayer" placeholder="Nume"></label></div><p>Sezonul în curs este inclus în intervalele de 2 și 3 sezoane. Clubul și postul sunt cele mai recente din selecție. Pragul de minute se aplică totalului selectat. La puține minute, mediile pot varia mult. Totalurile pot include evoluții la un fost club.</p>')+'<div id="ranking"></div><div id="profile"></div>'
+ function draw(){
+ const period=periods[$('#period').value];people=period[1];const teams=[...new Set(periods.flatMap(p=>p[1].map(r=>r.team)).sort())];const key=Object.keys(metrics)[$('#indicator').value],min=[450,900,1350,180,1][$('#cut').value],role=roles[$('#position').value-1],team=teams[$('#side').value-1],per=key==='minutes'?0:+$('#unit').value
+ const val=(r,k)=>{let x=({ga:r.goals+r.assists,involvement:r.xg+r.xa,finish:r.goals-r.xg,creation:r.assists-r.xa})[k]??r[k]??r.extra?.[k];return x==null?null:x*(per?90/r.minutes:1)}
+ const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+ const arr=people.filter(r=>r.minutes>=min&&(!role||role===r.role)&&(!team||team===r.team)&&norm(r.name+' '+r.short).includes(norm($('#searchPlayer').value))&&val(r,key)!=null).sort((a,b)=>(val(b,key)-val(a,key))*(+$('#sortare').value?-1:1)||b.minutes-a.minutes)
+ const max=Math.max(.01,...arr.map(r=>Math.abs(val(r,key))))
+ const detail=['xg','xa','involvement','goals','assists','finish'].filter(k=>k!==key)
+ const info={goals:'Goluri înscrise în campionat.',assists:'Pase decisive acordate după regulile FPL. Pot diferi de statisticile oficiale ale ligii.',finish:'Valoarea pozitivă arată câte goluri a marcat peste estimările ocaziilor. Nu garantează că va repeta performanța.',creation:'Diferența între pasele decisive FPL și xA. Depinde și de finalizarea colegilor.',expected_goals_conceded:'Calitatea ocaziilor adversarilor când jucătorul era pe teren. Nu măsoară doar greșelile sale.',clean_sheets:'Partide fără gol primit, după regulile FPL.',minutes:'Timpul jucat este afișat întotdeauna ca total.',defensive_contribution:'Acțiuni defensive contabilizate de FPL, cu reguli diferite în funcție de post.',ga:'Totalul golurilor și paselor decisive FPL.',xa:'Pasele care creează ocazii valoroase cresc xA chiar dacă următorul șut nu intră în poartă.',xg:'Un xG de 0,30 corespunde unei ocazii transformate în aproximativ 30 din 100 de situații similare.'}
+ $('#ranking').innerHTML='<p>'+esc(info[key]||metrics[key])+'</p>'+card(period[0]+' · '+arr.length+(arr.length===1?' jucător · ':' jucători · ')+metrics[key]+(per?' / 90 min':' · total'),arr.length?table(['Jucător','Club','Min.',metrics[key],...detail.map(k=>metrics[k].split(' · ')[0])],arr.map((r,i)=>[(i+1)+' <button onclick="seasonDetail('+r.code+')">'+esc(r.short)+'</button>',esc(r.team),r.minutes,'<b>'+val(r,key).toFixed(2)+'</b><div class="bar"><span style="width:'+pct(Math.abs(val(r,key))/max)+'"></span></div>',...detail.map(k=>val(r,k).toFixed(2))])):'Niciun jucător pentru filtrele alese.')
+ $('#profile').innerHTML=''
+ }
+ view.onchange=draw;$('#searchPlayer').oninput=draw;draw()
+}
+function seasonDetail(code){
+ const rows=Object.keys(d.windows).sort().reverse().map(y=>[y,d.windows[y].find(r=>r.code===code)]).filter(x=>x[1])
+ const r=rows[0][1]
+ $('#profile').innerHTML=card(esc(r.name)+' · toate sezoanele disponibile',table(['Sezon','Club','Min.','Titular','Goluri','Pase decisive','xG','xA','xA / 90'],rows.map(([y,v])=>[y+'/'+String(+y+1).slice(-2),esc(v.team),v.minutes,v.starts,v.goals,v.assists,v.xg.toFixed(2),v.xa.toFixed(2),(90*v.xa/v.minutes).toFixed(2)])))
+ $('#profile').scrollIntoView({block:'center'})
+}
+function matchContext(){
+ const games=d.next.filter(m=>d.context[m.match])
+ if(!games.length){view.innerHTML=card('Context','Nu există partide în următoarele 8 zile.');return}
+ view.innerHTML=card('Contextul partidei',select('contextGame',games.map(m=>m.match+' · '+m.time)))+'<div id="ctx"></div>'
+ function show(){
+ const m=games[$('#contextGame').value], c=d.context[m.match],w=c.weather
+ const team=t=>{
+ const pos=clubs.indexOf(t.team),pts=d.profiles[t.team]?.table[0]
+ const missing=(d.players?.people||[]).filter(r=>r.team===t.team&&r.state!=='Disponibil'&&r.recentStarts>0)
+ return card(esc(t.team)+' · locul '+(pos+1),trio([['Puncte',pts],['Meciuri / 14 zile',t.matches14],['Interval ore',t.gap??'—']])+
+ '<p>Ultimele partide identificate</p>'+table(['Data','Competiție','Meci'],t.events.map(([date,l,n])=>[date.slice(0,10),esc(l),esc(n)]))+
+ '<p>ESPN · '+(t.checked?t.checked.slice(0,16)+' UTC':'fără verificare suplimentară')+'</p><p>Titulari recenți semnalați de FPL</p>'+ (missing.map(r=>esc(r.short)+' · '+r.state).join('<br>')||'Niciun semnal disponibil'))
+ }
+ $('#ctx').innerHTML='<article><small>'+m.time+(c.derby?' · Rivalitate locală sau istorică':'')+'</small><h2>'+esc(m.match)+'</h2>'+(w?trio([['Temperatură',w.values[0]+' °C'],['Precipitații',w.values[1]+' mm'],['Vânt',w.values[2]+' km/h']])+'<p><a href="https://open-meteo.com/">Open-Meteo</a> · zona stadionului · '+w.time.slice(0,16)+' UTC</p>':'Prognoză indisponibilă sau expirată')+'</article><div class="grid">'+c.teams.map(team).join('')+'</div><p>Intervalul se măsoară între orele de start. Alte meciuri pot interveni. Clasament calculat din scoruri, fără penalizări administrative. Contextul nu modifică automat probabilitățile.</p>'
+ }
+ view.onchange=show;show()
 }
 function players(){
  const p=d.players
@@ -147,5 +202,5 @@ function qualityPage(){
  }
  view.onchange=filter;filter()
 }
-openPage(0)
+openPage(typeof location!=='undefined' && location.hash==='#top'?10:0)
 </script></html>

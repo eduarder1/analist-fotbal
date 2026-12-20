@@ -72,4 +72,3 @@ def display(folder,year):
     if data:
         data["rounds"]=list(data["rounds"])
     return data
-

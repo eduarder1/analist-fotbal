@@ -67,4 +67,3 @@ def windows(folder,year,people):
         if data.get("people"):
             seasons[y]=data["people"]
     return {str(y):[r for r in rows if r.get("code") and r["minutes"]>0] for y,rows in seasons.items()}
-

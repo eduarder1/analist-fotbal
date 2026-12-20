@@ -9,6 +9,6 @@ for name,source in [("analist-fotbal","SKILL.md"),("loturi-premier-league","lotu
     target.mkdir(parents=True,exist_ok=False)
     shutil.copyfile(base/source,target/"SKILL.md")
     if name=="analist-fotbal":
-        for file in ("players.py","matchstats.py","dixon.py","vault.py","quality.py","SOURCES.md","epl.py","models.py","dashboard.py","pitch.html"):
+        for file in ("review.py","history_fpl.py","context_epl.py","players.py","matchstats.py","dixon.py","vault.py","quality.py","SOURCES.md","epl.py","models.py","dashboard.py","pitch.html"):
             shutil.copyfile(base/file,target/file)
     print(target)

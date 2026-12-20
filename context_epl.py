@@ -98,4 +98,3 @@ def context(folder,year,now,fixtures,games,refresh,notes):
                 matches14=sum(now-d<=timedelta(days=14) for d,_,_ in ordered),checked=source.get("time")))
         data["matches"][h+" vs "+a]=dict(teams=teams,weather=weather,derby={h,a} in RIVALS)
     store(path,json.dumps(data).encode())
-

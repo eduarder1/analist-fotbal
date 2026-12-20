@@ -61,3 +61,11 @@ The Laborator tab draws 100,000 reproducible scores per upcoming match from the 
 Open Statistici for season, team, venue and last 5/10/20 filters. Each metric reports coverage. Referee averages cover the selected season, independent of club filters. After an upgrade run the full quick-start command once to regenerate all seasons. Run python test_matchstats.py.
 
 Historical PPDA is a pressing proxy, not a count of pressures. Lower means fewer opponent passes per defensive action. Understat data via Kaggle covers 2016/17 through 2023/24 in the ten-season sample. The 2024/25 and 2025/26 xGTables shot files provide goals from minute 75 onwards and set pieces including penalties. Where ESPN supplies a matched recent full-time event, the optional extended refresh can add possession and scoring times. Missing values are excluded. Post-match statistics are for display only.
+
+## v1.5–1.7 · Players, match context and evaluation
+
+Use --refresh --fpl for personal-use player snapshots, five completed gameweeks, two earlier FPL seasons, club schedules and local forecasts. All imports are optional. Top jucători defaults to the current season and 450 minutes. Two- and three-season windows include the current season. Totals use stable FPL codes. Rate statistics divide totals by total minutes. The team filter uses the latest club in the selected window, not a split of performances across transferred clubs. FPL assists differ from other providers. A chance of playing is not a starting probability. Data can be delayed.
+
+Context uses public ESPN team schedules and approximate stadium coordinates with Open-Meteo. The displayed interval is kickoff to kickoff, not hours of rest. Check lineups and significant news separately. Observed team changes begin with the first snapshot. No automatic tactical inference, injury diagnosis or lineup guarantee.
+
+Evaluare shows adaptive-model weekly replay and club bias separately from frozen, settled forecasts. The experimental candidate must have at least 100 matched games and improve both Brier and log loss to qualify for review. This threshold is a project choice, not statistical proof. No automatic replacement. Run python -m unittest test_insights test_dixon test_quality test_vault test_matchstats and python test_epl.py.
