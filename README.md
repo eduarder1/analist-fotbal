@@ -10,7 +10,7 @@ Use Calendar to browse fixtures by month and team. Teren displays a published ES
 
 The public journal uses only public season results from Football-Data, independently from local records. Run python public_log.py --season 2026 to update it. The upstream GitHub workflow runs daily at 06:15 UTC when enabled. Change the season and file path on season rollover. Only original forecasts and final results go into the journal. Results are provisional until checked against an independent source. Missing fixtures and reschedules require review.
 
-A free, Romanian-language Premier League dashboard and three local Codex skills. No API key or betting account required. The dashboard works offline after the first download.
+A free, Romanian-language Premier League dashboard and five local Codex skills. No API key or betting account required. The dashboard works offline after the first download.
 
 ## Quick start
 

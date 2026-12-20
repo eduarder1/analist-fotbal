@@ -25,6 +25,12 @@ Raportul curent este în data/raport.md. Buletinul din data/buletin.md cuprinde 
 
 [Istoricul public](PREDICTIONS.md) folosește numai scorurile sezonului, fără datele personale din data/. Predicțiile pot diferi de cele din aplicație. Modelul nu garantează profit și nu plasează pariuri. Pentru erori, indică versiunea, data meciului și pașii de reproducere fără informații private.
 
+## Ziua meciului
+
+După actualizare, data/ziua.json și pagina Ziua meciului arată 1, X și 2 pentru fiecare partidă din următoarele două zile și din ziua curentă. Modelul Dixon–Coles calibrat furnizează probabilitățile. Cota teoretică este inversul probabilității, fără marjă. Cotele medii Football-Data se afișează separat timp de 15 minute de la preluare. Cele trei rezultate sunt incompatibile. Filtrul experimental al zilei e separat de tabel.
+
+Alerta locală are ca țintă 45 de minute înainte de fiecare start, cu partidele simultane grupate. Instalarea codului nu creează automatizări Codex. Pentru detalii vezi cote.md și forma.md.
+
 ## Favorite și aplicație
 
 După generarea raportului, deschide Analist-fotbal.cmd pe Windows sau data/Analist-fotbal.html în browser. În Favorite → Personalizează alegi echipa și doi jucători. Selecția se salvează în profilul browserului pentru acel fișier. Folosește profiluri de browser diferite pe un calculator comun. Pentru buletinul local, data/preferences.json acceptă club, favorite (cod FPL numeric) și watch (listă de coduri). Aceste valori inițiale sunt incluse în raportul local. Nu distribui raportul sau folderul data.

@@ -43,6 +43,8 @@ def render(folder,year,now,rows,table,upcoming,book,stats,audit):
             data["combined"][str(n)]=combine({k:data["windows"][k] for k in keys})
     from briefing import build
     data['briefing']=build(folder,now,year,data)
+    from matchday import publish
+    publish(folder,data,now)
     from scout import integrate
     integrate(folder,year,data)
     page = Path(__file__).with_name("pitch.html").read_text(encoding="utf8")
