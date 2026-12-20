@@ -1,0 +1,74 @@
+<!doctype html><html lang="ro"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Analist fotbal · Premier League</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b141a;color:#f4f6ed;font:15px/1.5 system-ui;font-variant-numeric:tabular-nums}main{width:min(1160px,94%);margin:auto}header,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding:24px 0}strong{font-size:23px;letter-spacing:-1px}i,b{color:#bcfa73}small,p,footer{color:#a8bec8}small{text-transform:uppercase;letter-spacing:1.6px;font-weight:650;font-size:11px}button,select,input{font:inherit;background:#20313b;color:inherit;padding:10px 15px;border:1px solid #354952;border-radius:10px;max-width:100%;cursor:pointer}button:hover,button.active{background:#bcfa73;color:#101e18}nav{justify-content:flex-start;margin:12px 0 24px}nav button{border:0;font-weight:600}article,.card{padding:24px;background:#13222b;border:1px solid #253841;border-radius:20px;margin-bottom:16px;min-width:0;overflow:auto}article{background:radial-gradient(ellipse at 90% 120%,#396d52,transparent 65%),#162e33}h1,h2,h3{letter-spacing:-.04em;margin:8px 0 14px}h1{font-size:clamp(28px,5vw,54px);line-height:1.1}h2{font-size:26px}p{margin:9px 0}.grid{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}.trio div{background:#08191f80;padding:13px;border-radius:12px}.trio strong{display:block;font-size:clamp(17px,3vw,30px)}table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{text-align:right;padding:10px 6px;border-bottom:1px solid #293943}th{font-size:12px;color:#a8bec8}td:first-child,th:first-child{text-align:left}td button{padding:3px 7px;background:none;border:0;text-align:left}.bar{height:9px;border-radius:8px;display:flex;overflow:hidden;background:#293943;margin:14px 0}.bar span{background:#bcfa73}.bar span+span{background:#f9c975}.bar span:last-child{background:#69bfff}.pill{display:inline-block;background:#293944;text-align:center;width:22px;border-radius:5px;margin:1px;font-size:12px;padding:3px 0}.V{color:#bcfa73;background:#274535}.Î{color:#ffb6aa;background:#553538}footer{margin:22px 0 50px;font-size:13px}.big{font-size:42px;font-weight:750;color:#bcfa73}svg{width:100%;height:auto}.filters{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}label{display:grid;gap:5px;font-size:13px;color:#c5d5dc}a{color:#bcfa73}@media(max-width:800px){.grid{display:block}article,.card{padding:15px}nav{gap:5px}button{padding:9px;font-size:13px}.trio div{padding:8px}.trio small{font-size:10px}}
+</style>
+<main><header><strong><i>◈</i> Analist <i>fotbal</i></strong><small id="date"></small></header><nav></nav><section></section>
+<footer>Premier League · Instantaneu local · Ora României · Date Football-Data.co.uk și rezultate verificate manual · Simulare fără bani reali. Estimările au marjă de eroare.</footer></main>
+<script>
+const d=__DATA__, $=s=>document.querySelector(s), pct=x=>(x*100).toFixed(1)+'%', clubs=Object.keys(d.profiles), names={elo:'Elo',poisson:'Poisson',mix:'Media simplă',prob:'Adaptiv'}, esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'), rows=d.rows
+const form=s=>[...s].map(x=>'<span class="pill '+x+'">'+x+'</span>').join('')
+const table=(heads,body)=>'<table><thead><tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+body.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+const card=(title,s)=>'<div class="card"><h2>'+title+'</h2>'+s+'</div>', trio=a=>'<div class="trio">'+a.map(([k,v])=>'<div><small>'+k+'</small><strong>'+v+'</strong></div>').join('')+'</div>'
+const select=(id,opts)=>'<select aria-label="'+id+'" id="'+id+'">'+opts.map((t,i)=>'<option value="'+i+'">'+esc(t)+'</option>').join('')+'</select>'
+const probs=p=>trio(['1 · Gazde','X · Egal','2 · Oaspeți'].map((l,i)=>[l,pct(p[i])]))+'<div class="bar">'+p.map(v=>'<span style="width:'+pct(v)+'"></span>').join('')+'</div>'
+const result=r=>Math.sign(r.score[1]-r.score[0])+1, hit=(r,key='prob')=>r[key].indexOf(Math.max(...r[key]))===result(r)
+const view=$('section'), pages=['Etapa','Scenarii','Echipe','Modele','Istoric']
+$('#date').textContent='Premier League · '+d.year+'/'+(d.year+1)+' · '+d.stamp
+function openPage(i,k=0){view.onchange=null;
+ $('nav').innerHTML=pages.map((t,j)=>'<button class="'+(i===j?'active':'')+'" onclick="openPage('+j+')">'+t+'</button>').join('')
+ ;[overview,scenario,team,models,historyPage][i](k)
+}
+function overview(){
+ let m=d.next[0],last=rows.slice(-8).reverse()
+ view.innerHTML=(m?'<article><div class="line"><small>Urmează · '+m.time+'</small><button onclick="openPage(1)">Explorează scenarii ↗</button></div><h1>'+esc(m.match)+'</h1>'+probs(m.prob)+'<p>Estimare adaptivă actuală · '+d.next.length+' meciuri viitoare în sursă</p></article>':'<article>Fără meciuri viitoare în fișierul curent.</article>')+
+ '<div class="grid">'+card('Clasament',table(['Club','M','Goluri','Pct','Forma'],clubs.map((c,i)=>{let [p,diff,g,n,f]=d.profiles[c].table;return [(i+1)+' <button onclick="openPage(2,'+i+')">'+esc(c)+'</button>',n,g+'–'+(g-diff),'<b>'+p+'</b>',form(f)]})))+
+ '<div>'+card('Ultimele rezultate',table(['Gazde','Scor','Oaspeți'],last.map(r=>[esc(r.home),'<b>'+r.score.join('–')+'</b>',esc(r.away)])))+
+ card('Jurnal înainte de start',Object.entries(d.book).map(([m,r])=>'<h3>'+esc(m)+'</h3>'+esc(r.model||'Elo v0.1')+' · '+(r.score?r.score.join('–'):'în așteptare')+probs(r.prob)).join('')||'Nicio estimare salvată')+'</div></div>'
+}
+function scenario(){
+ const options=d.next.concat(rows.slice().reverse().map(r=>({...r,match:r.home+' vs '+r.away,time:r.date+' · retrospectiv'})))
+ view.innerHTML=card('Simulează un meci',select('meci',options.map(m=>m.match+' · '+m.time))+'<div class="filters">'+['Rezultat','Total goluri','Ambele marchează'].map((k,i)=>'<label>'+k+select('q'+i,[['Oricare','Gazde','Egal','Oaspeți'],['Oricare','Sub 2,5','Peste 2,5','Peste 3,5'],['Oricare','Da','Nu']][i])+'</label>').join('')+'</div>')+'<div id="calc"></div>'
+ function calc(){
+ let m=options[$('#meci').value], [a,b,c]=[0,1,2].map(i=>+$('#q'+i).value)
+ function mass(x){let z=[Math.exp(-x)];for(let i=1;i<=20;i++)z.push(z[i-1]*x/i);return z}
+ let [u,v]=m.rates.map(mass),sums=[0,0,0],cells=[]
+ u.forEach((p,i)=>v.forEach((q,j)=>{let r=Math.sign(j-i)+1;sums[r]+=p*q;cells.push({i,j,r,p:p*q})}))
+ let valid=cells.filter(({i,j,r})=>(!a||a===r+1)&&[true,i+j<3,i+j>=3,i+j>=4][b]&&[true,i*j>0,i*j===0][c])
+ valid.forEach(x=>x.p*=m.prob[x.r]/sums[x.r]);valid.sort((x,y)=>y.p-x.p)
+ $('#calc').innerHTML='<div class="grid">'+card('Probabilitate comună','<div class="big">'+pct(valid.reduce((s,x)=>s+x.p,0))+'</div><p>Adunăm șansele scorurilor compatibile. Rezultatul și numărul de goluri depind unul de altul.</p>'+probs(m.prob)+'<small>Distribuția inițială 1 / X / 2</small>')+card('Scoruri compatibile',valid.slice(0,6).map(x=>'<div class="line"><b>'+x.i+' – '+x.j+'</b>'+pct(x.p)+'</div><div class="bar"><span style="width:'+pct(x.p/valid[0].p)+'"></span></div>').join('')||'Condițiile se exclud reciproc.')+'</div>'
+ }
+ view.onchange=calc;calc()
+}
+function team(k){
+ const club=clubs[k], g=d.profiles[club].games, avg=(a,f)=>a.length?(a.reduce((s,r)=>s+f(r),0)/a.length).toFixed(2):'—',x=g.filter(r=>r.xg)
+ view.innerHTML='<article>'+select('club',clubs)+'<h1>'+esc(club)+'</h1>'+form(g.slice(-10).map(r=>['Î','E','','V'][r.pts]).join(''))+trio([['xG / meci',avg(x,r=>r.xg[0])],['xGA / meci',avg(x,r=>r.xg[1])],['Cu date xG',x.length+'/'+g.length]])+'</article>'+
+ card('Formă și teren',table(['Interval','M','Pct / meci','Marcate / meci','Primite / meci'],[['Acasă',g.filter(r=>r.venue==='A')],['Deplasare',g.filter(r=>r.venue==='D')],['Ultimele 5',g.slice(-5)],['Ultimele 10',g.slice(-10)]].map(([l,a])=>[l,a.length,avg(a,r=>r.pts),avg(a,r=>r.goals),avg(a,r=>r.against)])))+
+ card('Meciuri · scor din perspectiva echipei',table(['Data','Teren','Adversar','Scor','xG','xGA'],g.slice().reverse().map(r=>[r.date,r.venue,esc(r.opponent),r.goals+'–'+r.against,...(r.xg||['—','—'])])))
+ $('#club').value=k;$('#club').onchange=e=>team(+e.target.value)
+}
+function models(){
+ const comparison=s=>table(['Model','Meciuri','Precizie','Brier','Log loss','X estimate','X reale'],Object.entries(s).map(([k,v])=>[names[k],v.n,pct(v.accuracy),v.brier.toFixed(4),v.loss.toFixed(4),v.expected.toFixed(1),v.actual]))
+ let bins=Array.from({length:10},()=>[])
+ rows.forEach(r=>r.prob.forEach((v,i)=>bins[Math.min(9,Math.floor(v*10))].push([v,+(result(r)===i)])))
+ view.innerHTML=card('Sezon curent · test retrospectiv',comparison(d.stats)+'<p>Precizia măsoară prima alegere. Brier și log loss măsoară eroarea probabilităților, unde mai mic e mai bine. X estimate reprezintă suma probabilităților de egal.</p>')+
+ (d.evaluation.total?card('Cinci sezoane complete',select('an',Object.keys(d.evaluation).reverse())+'<div id="bench"></div>'):'')+
+ card('Calibrare · model adaptiv',table(['Interval','Estimări','Medie estimată','Frecvență reală'],bins.map((a,i)=>a.length?[10*i+'–'+(i+1)*10+'%',a.length,...[0,1].map(j=>pct(a.reduce((s,r)=>s+r[j],0)/a.length))]:null).filter(Boolean)))
+ if($('#an')){let years=Object.keys(d.evaluation).reverse();$('#an').onchange=()=>$('#bench').innerHTML=comparison(d.evaluation[years[$('#an').value]]);$('#an').onchange()}
+}
+function historyPage(){
+ view.innerHTML=card('Istoric retrospectiv','<div class="filters">'+select('filtru',['Toate echipele',...clubs])+select('model',Object.values(names))+select('erori',['Toate rezultatele','Doar erori','Doar corecte'])+'</div><div id="log"></div>')
+ $('#model').value=3
+ function draw(){
+ let c=clubs[$('#filtru').value-1],k=Object.keys(names)[$('#model').value],e=+$('#erori').value
+ let a=rows.filter(r=>(!c||[r.home,r.away].includes(c))&&(!e||hit(r,k)===(e===2)))
+ let net=0,priced=0,path='M0 0',points=[],hits=0
+ a.forEach((r,i)=>{hits+=hit(r,k);points.push([i,hits/(i+1)])})
+ $('#log').innerHTML='<p>'+hits+' din '+a.length+' corecte · Evoluția preciziei cumulative pe selecția afișată</p>'+
+ '<svg viewBox="0 0 760 118"><path d="M0 55H760" stroke="#51616b" stroke-dasharray="4 5"/><polyline fill="none" stroke="#bcfa73" stroke-width="2.5" points="'+points.map(([i,v])=>i*755/Math.max(1,a.length-1)+','+(105-100*v)).join(' ')+'"/></svg>'+
+ table(['Meci','Data','1','X','2','Final','Evaluare'],a.reverse().map(r=>[esc(r.home+' – '+r.away),r.date,...r[k].map(pct),r.score.join('–'),hit(r,k)?'<b>Corect</b>':'Eroare']))
+ }
+ view.onchange=draw;draw()
+}
+openPage(0)
+</script></html>
+
