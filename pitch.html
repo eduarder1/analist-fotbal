@@ -1,8 +1,18 @@
 <!doctype html><html lang="ro"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Analist fotbal · Premier League</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0b141a;color:#f4f6ed;font:15px/1.5 system-ui;font-variant-numeric:tabular-nums}main{width:min(1160px,94%);margin:auto}header,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding:24px 0}strong{font-size:23px;letter-spacing:-1px}i,b{color:#bcfa73}small,p,footer{color:#a8bec8}small{text-transform:uppercase;letter-spacing:1.6px;font-weight:650;font-size:11px}button,select,input{font:inherit;background:#20313b;color:inherit;padding:10px 15px;border:1px solid #354952;border-radius:10px;max-width:100%;cursor:pointer}button:hover,button.active{background:#bcfa73;color:#101e18}nav{justify-content:flex-start;margin:12px 0 24px}nav button{border:0;font-weight:600}article,.card{padding:24px;background:#13222b;border:1px solid #253841;border-radius:20px;margin-bottom:16px;min-width:0;overflow:auto}article{background:radial-gradient(ellipse at 90% 120%,#396d52,transparent 65%),#162e33}h1,h2,h3{letter-spacing:-.04em;margin:8px 0 14px}h1{font-size:clamp(28px,5vw,54px);line-height:1.1}h2{font-size:26px}p{margin:9px 0}.grid{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}.trio div{background:#08191f80;padding:13px;border-radius:12px}.trio strong{display:block;font-size:clamp(17px,3vw,30px)}table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{text-align:right;padding:10px 6px;border-bottom:1px solid #293943}th{font-size:12px;color:#a8bec8}td:first-child,th:first-child{text-align:left}td button{padding:3px 7px;background:none;border:0;text-align:left}.bar{height:9px;border-radius:8px;display:flex;overflow:hidden;background:#293943;margin:14px 0}.bar span{background:#bcfa73}.bar span+span{background:#f9c975}.bar span:last-child{background:#69bfff}.pill{display:inline-block;background:#293944;text-align:center;width:22px;border-radius:5px;margin:1px;font-size:12px;padding:3px 0}.V{color:#bcfa73;background:#274535}.Î{color:#ffb6aa;background:#553538}footer{margin:22px 0 50px;font-size:13px}.big{font-size:42px;font-weight:750;color:#bcfa73}svg{width:100%;height:auto}.filters{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}label{display:grid;gap:5px;font-size:13px;color:#c5d5dc}a{color:#bcfa73}@media(max-width:800px){.grid{display:block}article,.card{padding:15px}nav{gap:5px}button{padding:9px;font-size:13px}.trio div{padding:8px}.trio small{font-size:10px}}
+body{background:radial-gradient(ellipse at 75% 0%,#122b32,transparent 58vh),#091117}
+.brand{display:flex;align-items:center;gap:6px}.brand svg{width:39px;margin-right:6px}.brand small{border:1px solid #53746b;border-radius:20px;padding:2px 8px;margin-left:5px}
+nav{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:6px;background:#101e26;border:1px solid #283942;border-radius:15px}
+nav button{background:transparent;color:#c3d6dc;font-size:14px;padding:9px 5px}
+article{border-color:#31564c}.card{box-shadow:0 12px 36px #0001}
+.field{position:relative;display:grid;gap:25px;padding:20px 4px;margin-top:18px;border:2px solid #95c7ac85;border-radius:10px;background:radial-gradient(circle at center,transparent 18%,#94c9b577 18.3%,transparent 19%),linear-gradient(transparent 49.7%,#94c9b577 50%,transparent 50.3%),repeating-linear-gradient(#155744 0 38px,#165f4a 38px 76px)}
+.field div{display:flex;justify-content:space-around;gap:3px}.field span{text-align:center;flex:1;min-width:0;font-size:12px;overflow-wrap:anywhere;font-weight:650;text-shadow:0 1px 3px #000}.field em{display:block;width:25px;height:24px;margin:6px auto;background:#c4fe88;clip-path:polygon(30% 0,40% 15%,60% 15%,70% 0,100% 20%,87% 51%,76% 44%,76% 100%,24% 100%,24% 44%,13% 51%,0 20%)}
+#lineups>.card+div em{background:#9cd8ff}#ranking{max-height:72vh;overflow:auto}#ranking th{position:sticky;top:0;background:#172b35;z-index:1}
+:focus-visible{outline:3px solid #f9c975;outline-offset:2px}
+@media(max-width:720px){nav{grid-template-columns:repeat(3,1fr)}nav button{font-size:12px}header{gap:7px}select,input{font-size:16px}.filters label{max-width:100%}.filters select{width:100%}.filters label{width:100%}.trio{gap:4px}td,th{font-size:13px}.card{border-radius:14px}.field span{font-size:11px}}
 </style>
-<main><header><strong><i>◈</i> Analist <i>fotbal</i></strong><small id="date"></small></header><nav></nav><section></section>
+<main><header><strong class="brand"><svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48"><rect width="48" height="48" rx="13" fill="#bcfa73"/><g stroke="#0b211c" fill="none" stroke-width="2.5"><rect x="8" y="12" width="32" height="24" rx="3"/><path d="M24 12v24"/><circle cx="24" cy="24" r="6"/></g><path fill="#0b211c" d="M8 20h5v8H8zm27 0h5v8h-5z"/></svg> Analist <i>fotbal</i> <small>2.0</small></strong><small id="date"></small></header><nav></nav><section></section>
 <footer>Premier League · Instantaneu local · Ora României · Date Football-Data.co.uk și rezultate verificate manual · Simulare fără bani reali. Estimările au marjă de eroare.</footer></main>
 <script>
 const d=__DATA__, $=s=>document.querySelector(s), pct=x=>(x*100).toFixed(1)+'%', clubs=Object.keys(d.profiles), names={elo:'Elo',poisson:'Poisson',mix:'Media simplă',prob:'Adaptiv',dc:'Dixon–Coles',cal:'DC calibrat'}, esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'), rows=d.rows
@@ -12,11 +22,70 @@ const card=(title,s)=>'<div class="card"><h2>'+title+'</h2>'+s+'</div>', trio=a=
 const select=(id,opts)=>'<select aria-label="'+id+'" id="'+id+'">'+opts.map((t,i)=>'<option value="'+i+'">'+esc(t)+'</option>').join('')+'</select>'
 const probs=p=>trio(['1 · Gazde','X · Egal','2 · Oaspeți'].map((l,i)=>[l,pct(p[i])]))+'<div class="bar">'+p.map(v=>'<span style="width:'+pct(v)+'"></span>').join('')+'</div>'
 const result=r=>Math.sign(r.score[1]-r.score[0])+1, hit=(r,key='prob')=>r[key].indexOf(Math.max(...r[key]))===result(r)
-const view=$('section'), pages=['Etapa','Scenarii','Echipe','Modele','Istoric','Calitatea datelor','Laborator','Statistici','Jucători','Context','Top jucători','Evaluare']
+const view=$('section'), pages=['Etapa','Scenarii','Echipe','Modele','Istoric','Calitatea datelor','Laborator','Statistici','Jucători','Context','Top jucători','Evaluare','Calendar','Teren','Duel']
 $('#date').textContent='Premier League · '+d.year+'/'+(d.year+1)+' · '+d.stamp
 function openPage(i,k=0){view.onchange=null;
- $('nav').innerHTML=pages.map((t,j)=>'<button class="'+(i===j?'active':'')+'" onclick="openPage('+j+')">'+t+'</button>').join('')
- ;[overview,scenario,team,models,historyPage,qualityPage,lab,advanced,players,matchContext,leaders,reviewPage][i](k)
+ $('nav').innerHTML=[0,12,13,9,2,8,10,14,7,5,1,6,3,4,11].map(j=>'<button class="'+(i===j?'active':'')+'" onclick="openPage('+j+')">'+pages[j]+'</button>').join('')
+ ;[overview,scenario,team,models,historyPage,qualityPage,lab,advanced,players,matchContext,leaders,reviewPage,calendar,pitch,compare][i](k)
+}
+function calendar(){
+ const list=[...new Set([...rows.map(r=>r.date),...d.next.map(r=>r.kickoff.slice(0,10))])].sort()
+ const months=[...new Set(list.map(s=>s.slice(0,7)))]
+ const today=d.stamp.slice(6,10)+'-'+d.stamp.slice(3,5)+'-'+d.stamp.slice(0,2)
+ view.innerHTML=card('Calendar · Premier League','<div class="filters">'+select('month',months)+select('calClub',['Toate echipele',...clubs])+'</div><div id="agenda"></div>')+card('Schimbări FPL · 72 de ore',d.briefing.alerts.map(([dt,t,n,a,b])=>'<p>'+esc(t)+' · '+esc(n)+' · '+esc(a)+' → '+esc(b)+'</p>').join('')||'Nicio schimbare detectată între importuri.')+card('Bilanț lunar · predicții salvate',Object.keys(d.briefing.months).length?table(['Luna','Meciuri','Precizie','Brier'],Object.entries(d.briefing.months).map(([m,v])=>[m,v.n,pct(v.accuracy),v.brier.toFixed(4)])):'Așteptăm primele rezultate finale din jurnal.')
+ $('#month').value=Math.max(0,months.indexOf(today.slice(0,7)))
+ function draw(){
+ const team=clubs[$('#calClub').value-1],m=months[$('#month').value]
+ $('#agenda').innerHTML=list.filter(day=>day.startsWith(m)).map(day=>{
+ const matches=rows.filter(r=>r.date===day&&(!team||[r.home,r.away].includes(team))).map(r=>[esc(r.home),'<b>'+r.score.join(' – ')+'</b>',esc(r.away)])
+ d.next.forEach((g,i)=>{const [h,a]=g.match.split(' vs ');if(g.kickoff.startsWith(day)&&(!team||[h,a].includes(team)))matches.push([esc(h),g.time.slice(-5),esc(a)+' <button onclick="openPage(13,'+i+')">Teren ↗</button>'])})
+ return matches.length?'<h3>'+new Date(day+'T12:00Z').toLocaleDateString('ro-RO',{weekday:'long',day:'numeric',month:'long'})+'</h3>'+table(['Gazde','Rezultat / oră','Oaspeți'],matches):''
+ }).join('')||'Nicio partidă pentru selecția curentă.'
+ }
+ view.onchange=draw;draw()
+}
+function pitch(k=0){
+ if(!d.next.length){view.innerHTML=card('Teren','Nu există meciuri viitoare.');return}
+ view.innerHTML=card('Teren · formații',select('fixtureXI',d.next.map(m=>m.match+' · '+m.time))+'<p>În lipsa unei liste publicate, afișăm o simulare 4–4–2 după titularizări recente și minute. Posturile FPL sunt aproximative. Așezarea nu indică poziții exacte.</p>')+'<div class="grid" id="lineups"></div>'
+ $('#fixtureXI').value=k
+ function draw(){
+ const m=d.next[$('#fixtureXI').value]
+ $('#lineups').innerHTML=m.match.split(' vs ').map(team=>{
+ const official=m.xi?.teams?.[team]
+ let lines=[]
+ if(official){
+ const sizes=[1,...String(official.formation||'').split('-').map(Number)]
+ if(sizes.reduce((a,b)=>a+b,0)!==11||sizes.some(v=>!v||v>6))return card(esc(team),'<p>ESPN · titulari publicați</p>'+official.names.map(esc).join(' · '))
+ let start=0;lines=sizes.map(n=>official.names.slice(start,start+=n))
+ }else{
+ const eligible=(d.players?.people||[]).filter(r=>r.team===team&&r.state==='Disponibil'&&r.minutes>0).sort((a,b)=>b.recentStarts-a.recentStarts||b.last-a.last||b.minutes-a.minutes)
+ lines=['Portar','Fundaș','Mijlocaș','Atacant'].map((role,i)=>Array.from({length:[1,4,4,2][i]},(_,j)=>eligible.filter(r=>r.role===role)[j]?.short||'—'))
+ }
+ return card(esc(team),'<small>'+(official?'ESPN · titulari publicați':'Simulare · neconfirmată')+'</small><div class="field">'+lines.reverse().map(line=>'<div>'+line.map(n=>'<span><em></em>'+esc(n)+'</span>').join('')+'</div>').join('')+'</div>')
+ }).join('')
+ }
+ view.onchange=draw;draw()
+}
+function compare(){
+ const pool=(d.players?.people||[]).filter(r=>r.minutes>0).sort((a,b)=>a.short.localeCompare(b.short))
+ if(pool.length<2){view.innerHTML=card('Duel','Loturi indisponibile.');return}
+ const options=pool.map(r=>r.short+' · '+r.team)
+ view.innerHTML=card('Duel între jucători','<div class="filters">'+select('first',options)+select('second',options)+select('unitD',['La 90 de minute','Total sezon'])+'</div><div id="duel"></div>')
+ const top=pool.slice().sort((a,b)=>b.xg-a.xg)
+ $('#first').value=pool.indexOf(top[0]);$('#second').value=pool.indexOf(top[1])
+ function draw(){
+ const pair=[pool[$('#first').value],pool[$('#second').value]]
+ if(pair[0]===pair[1]){$('#duel').innerHTML='<p>Alege doi jucători diferiți.</p>';return}
+ const rate=+$('#unitD').value===0
+ $('#duel').innerHTML='<div class="grid">'+pair.map(r=>'<article><small>'+esc(r.team)+' · '+r.role+'</small><h2>'+esc(r.short)+'</h2>'+r.minutes+' minute · '+r.starts+' titularizări</article>').join('')+'</div>'+
+ (pair.some(r=>r.minutes<450)?'<p>Cel puțin un jucător are sub 450 de minute. Compară cu prudență.</p>':'')+
+ Object.entries({goals:'Goluri',assists:'Pase decisive FPL',xg:'Goluri așteptate',xa:'Pase decisive așteptate',recoveries:'Recuperări',tackles:'Tacklinguri',saves:'Parade',yellow_cards:'Galbene'}).map(([key,title])=>{
+ const [a,b]=pair.map(r=>(r[key]??r.extra?.[key])*(rate?90/r.minutes:1))
+ if(!Number.isFinite(a+b))return ''
+ return '<div class="line"><b>'+a.toFixed(2)+'</b>'+title+'<b style="color:#69bfff">'+b.toFixed(2)+'</b></div><div class="bar">'+(a+b?'<span style="width:'+pct(a/(a+b))+'"></span><span style="width:'+pct(b/(a+b))+'"></span>':'')+'</div>'
+ }).join('')+'<p>Sezonul '+d.year+'/'+(d.year+1)+' · lungimea barei arată partea fiecărui jucător din suma celor două valori.</p>'
+ }
+ view.onchange=draw;draw()
 }
 function overview(){
  let m=d.next[0],last=rows.slice(-8).reverse()
