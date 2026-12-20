@@ -1,4 +1,4 @@
-# Analist fotbal 2.0
+# Analist fotbal 3.0
 
 ![Analist fotbal](logo.svg)
 
@@ -79,3 +79,7 @@ Use --refresh --fpl for personal-use player snapshots, five completed gameweeks,
 Context uses public ESPN team schedules and approximate stadium coordinates with Open-Meteo. The displayed interval is kickoff to kickoff, not hours of rest. Check lineups and significant news separately. Observed team changes begin with the first snapshot. No automatic tactical inference, injury diagnosis or lineup guarantee.
 
 Evaluare shows adaptive-model weekly replay and club bias separately from frozen, settled forecasts. The experimental candidate must have at least 100 matched games and improve both Brier and log loss to qualify for review. This threshold is a project choice, not statistical proof. No automatic replacement. Run python -m unittest test_insights test_dixon test_quality test_vault test_matchstats and python test_epl.py.
+
+## Personalization
+
+Choose Favorite → Personalizează to save a team and two players in this browser profile. On Windows, Analist-fotbal.cmd opens the generated report in an Edge app window. Do not share generated dashboards or data folders. The separate docs directory serves the public journal with browser-only preferences. See README.ro.md for optional research, snapshots and hosting.

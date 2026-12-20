@@ -11,8 +11,13 @@ article{border-color:#31564c}.card{box-shadow:0 12px 36px #0001}
 #lineups>.card+div em{background:#9cd8ff}#ranking{max-height:72vh;overflow:auto}#ranking th{position:sticky;top:0;background:#172b35;z-index:1}
 :focus-visible{outline:3px solid #f9c975;outline-offset:2px}
 @media(max-width:720px){nav{grid-template-columns:repeat(3,1fr)}nav button{font-size:12px}header{gap:7px}select,input{font-size:16px}.filters label{max-width:100%}.filters select{width:100%}.filters label{width:100%}.trio{gap:4px}td,th{font-size:13px}.card{border-radius:14px}.field span{font-size:11px}}
+textarea{width:100%;padding:12px;border-radius:10px}.heat{display:grid;grid-template-columns:repeat(8,1fr);background:#123a30;max-width:640px;border:2px solid #87af97}.heat span{text-align:center;padding:8% 0;border:1px solid #ffffff25}
+@media(min-width:1000px){main{display:grid;grid-template-columns:164px minmax(0,1fr);gap:14px}header,footer,#hits{grid-column:1/-1}nav{grid-template-columns:1fr;position:sticky;top:8px;max-height:96vh;overflow:auto;align-self:start}nav button{text-align:left;padding:7px 12px}}
+body.day{background:#edf4f2;color:#12322c}.day :is(.card,article,nav,button,select,input,.trio div,th,td,#ranking th){background:white;color:#173b34;border-color:#c4d6ce}.day :is(b,i,p,small,footer){color:#21654a}.day button.active{background:#185741;color:white}.day .field{color:white}
+.picks{display:grid;gap:16px;max-width:560px}.picks select{display:block;width:100%;margin-top:5px}.picks label{min-width:0}section{min-width:0}
+@media(max-width:720px){nav{display:flex;flex-wrap:nowrap;overflow-x:auto;position:sticky;top:0;z-index:5}nav button{white-space:nowrap}article,.card{padding:16px}.trio strong{font-size:19px}}
 </style>
-<main><header><strong class="brand"><svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48"><rect width="48" height="48" rx="13" fill="#bcfa73"/><g stroke="#0b211c" fill="none" stroke-width="2.5"><rect x="8" y="12" width="32" height="24" rx="3"/><path d="M24 12v24"/><circle cx="24" cy="24" r="6"/></g><path fill="#0b211c" d="M8 20h5v8H8zm27 0h5v8h-5z"/></svg> Analist <i>fotbal</i> <small>2.0</small></strong><small id="date"></small></header><nav></nav><section></section>
+<main><header><strong class="brand"><svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48"><rect width="48" height="48" rx="13" fill="#bcfa73"/><g stroke="#0b211c" fill="none" stroke-width="2.5"><rect x="8" y="12" width="32" height="24" rx="3"/><path d="M24 12v24"/><circle cx="24" cy="24" r="6"/></g><path fill="#0b211c" d="M8 20h5v8H8zm27 0h5v8h-5z"/></svg> Analist <i>fotbal</i> <small>3.0</small></strong><small id="date"></small><input aria-label="Caută" placeholder="Jucător, club, pagină" oninput="lookup(this.value)"><button onclick="document.body.classList.toggle('day')">☀ / ☾</button></header><div id="hits"></div><nav></nav><section></section>
 <footer>Premier League · Instantaneu local · Ora României · Date Football-Data.co.uk și rezultate verificate manual · Simulare fără bani reali. Estimările au marjă de eroare.</footer></main>
 <script>
 const d=__DATA__, $=s=>document.querySelector(s), pct=x=>(x*100).toFixed(1)+'%', clubs=Object.keys(d.profiles), names={elo:'Elo',poisson:'Poisson',mix:'Media simplă',prob:'Adaptiv',dc:'Dixon–Coles',cal:'DC calibrat'}, esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'), rows=d.rows
@@ -22,11 +27,13 @@ const card=(title,s)=>'<div class="card"><h2>'+title+'</h2>'+s+'</div>', trio=a=
 const select=(id,opts)=>'<select aria-label="'+id+'" id="'+id+'">'+opts.map((t,i)=>'<option value="'+i+'">'+esc(t)+'</option>').join('')+'</select>'
 const probs=p=>trio(['1 · Gazde','X · Egal','2 · Oaspeți'].map((l,i)=>[l,pct(p[i])]))+'<div class="bar">'+p.map(v=>'<span style="width:'+pct(v)+'"></span>').join('')+'</div>'
 const result=r=>Math.sign(r.score[1]-r.score[0])+1, hit=(r,key='prob')=>r[key].indexOf(Math.max(...r[key]))===result(r)
-const view=$('section'), pages=['Etapa','Scenarii','Echipe','Modele','Istoric','Calitatea datelor','Laborator','Statistici','Jucători','Context','Top jucători','Evaluare','Calendar','Teren','Duel']
+const view=$('section'), pages=['Etapa','Scenarii','Echipe','Modele','Istoric','Calitatea datelor','Laborator','Statistici','Jucători','Context','Top jucători','Evaluare','Calendar','Teren','Duel','Favorite','Scouting','Tactică','Scoruri','Modele ML']
 $('#date').textContent='Premier League · '+d.year+'/'+(d.year+1)+' · '+d.stamp
 function openPage(i,k=0){view.onchange=null;
- $('nav').innerHTML=[0,12,13,9,2,8,10,14,7,5,1,6,3,4,11].map(j=>'<button class="'+(i===j?'active':'')+'" onclick="openPage('+j+')">'+pages[j]+'</button>').join('')
- ;[overview,scenario,team,models,historyPage,qualityPage,lab,advanced,players,matchContext,leaders,reviewPage,calendar,pitch,compare][i](k)
+ if(typeof window!=='undefined'){window.scrollTo(0,0);$('#hits').innerHTML=''}
+ $('nav').innerHTML=[15,0,18,12,13,9,2,8,10,14,16,17,7,5,1,6,3,19,4,11].map(j=>'<button class="'+(i===j?'active':'')+'" onclick="openPage('+j+')">'+pages[j]+'</button>').join('')
+ $('nav button.active')?.scrollIntoView?.({block:'nearest',inline:'nearest'})
+ ;[overview,scenario,team,models,historyPage,qualityPage,lab,advanced,players,matchContext,leaders,reviewPage,calendar,pitch,compare,favorites,scouting,tactics,scores,experiments][i](k)
 }
 function calendar(){
  const list=[...new Set([...rows.map(r=>r.date),...d.next.map(r=>r.kickoff.slice(0,10))])].sort()
@@ -72,7 +79,8 @@ function compare(){
  const options=pool.map(r=>r.short+' · '+r.team)
  view.innerHTML=card('Duel între jucători','<div class="filters">'+select('first',options)+select('second',options)+select('unitD',['La 90 de minute','Total sezon'])+'</div><div id="duel"></div>')
  const top=pool.slice().sort((a,b)=>b.xg-a.xg)
- $('#first').value=pool.indexOf(top[0]);$('#second').value=pool.indexOf(top[1])
+ const first=pool.find(r=>r.code===pref.favorite)||top[0]
+ $('#first').value=pool.indexOf(first);$('#second').value=pool.indexOf(pool.find(r=>r.code===pref.watch?.[0]&&r!==first)||top.find(r=>r!==first))
  function draw(){
  const pair=[pool[$('#first').value],pool[$('#second').value]]
  if(pair[0]===pair[1]){$('#duel').innerHTML='<p>Alege doi jucători diferiți.</p>';return}
@@ -271,5 +279,106 @@ function qualityPage(){
  }
  view.onchange=filter;filter()
 }
-openPage(typeof location!=='undefined' && location.hash==='#top'?10:0)
+const people=d.players?.people||[]
+const prefKey='analist.preferences.v3'
+function readPreferences(){
+ try{return JSON.parse(localStorage.getItem(prefKey))||d.prefs||{}}catch{return d.prefs||{}}
+}
+let pref=readPreferences()
+function editFavorites(){
+ const list=people.slice().sort((a,b)=>a.name.localeCompare(b.name,'ro'))
+ const teams=clubs.slice().sort()
+ const options=['Fără selecție',...list.map(r=>r.name+' · '+r.team)]
+ view.innerHTML=card('Personalizează Favorite','<p>Alege ce vrei să vezi la deschidere. Selecția se păstrează în acest profil de browser.</p><div class="picks"><label>Echipa mea'+select('favTeam',['Fără selecție',...teams])+'</label><label>Jucătorul preferat'+select('favPlayer',options)+'</label><label>De urmărit'+select('watchPlayer',options)+'</label></div><p id="feedback" role="status"></p><button class="active" id="saveFav">Salvează</button> <button id="clearFav">Șterge selecția</button> <button onclick="openPage(15)">Înapoi</button>')
+ $('#favTeam').value=teams.indexOf(pref.club)+1
+ $('#favPlayer').value=list.findIndex(r=>r.code===pref.favorite)+1
+ $('#watchPlayer').value=list.findIndex(r=>r.code===pref.watch?.[0])+1
+ function save(next){
+ pref=next
+ let saved=true
+ try{localStorage.setItem(prefKey,JSON.stringify(next))}catch{saved=false}
+ openPage(15)
+ if(!saved)$('#notice').textContent='Salvarea locală este blocată. Selecția este temporară.'
+ }
+ $('#clearFav').onclick=()=>save({})
+ $('#saveFav').onclick=()=>{
+ const favorite=list[+$('#favPlayer').value-1],watch=list[+$('#watchPlayer').value-1]
+ if(favorite&&favorite===watch){$('#feedback').textContent='Alege doi jucători diferiți.';return}
+ save({club:teams[+$('#favTeam').value-1],favorite:favorite?.code,watch:watch?[watch.code]:[],names:Object.fromEntries([favorite,watch].filter(Boolean).map(r=>[r.code,r.name]))})
+ }
+}
+function favorites(){
+ const club=pref.club, profile=d.profiles[club], next=d.next.find(g=>g.match.split(' vs ').includes(club))
+ const ids=[pref.favorite,...(pref.watch||[])].filter(Boolean)
+ view.innerHTML='<div class="line"><h2>Favorite</h2><button class="active" onclick="editFavorites()">Personalizează</button></div><p id="notice"></p>'+(profile?'<article><small>Echipa mea · Locul '+(clubs.indexOf(club)+1)+' · '+profile.table[0]+' puncte</small><h1>'+esc(club)+'</h1>'+form(profile.table[4])+' <button onclick="openPage(2,'+clubs.indexOf(club)+')">Profil ↗</button><p>'+esc(next?next.time+' · '+next.match:'Program indisponibil')+'</p></article>':(ids.length?'':card('Alege-ți favoritele','Selectează o echipă și jucătorii care te interesează.')))+
+ '<div class="grid">'+ids.map(code=>{
+ const r=people.find(v=>v.code===code)
+ if(!r)return card(esc(pref.names?.[code]||code),'Lipsește din lotul disponibil.')
+ return card(esc(r.name),'<small>'+(code===pref.favorite?'Favoritul meu':'De urmărit')+' · '+esc(r.team)+'</small><p>'+esc(r.state)+' · '+r.starts+' titularizări</p>'+trio([['Minute',r.minutes],['xG',r.xg.toFixed(2)],['xA',r.xa.toFixed(2)]])+'<p>'+r.goals+' goluri · '+r.assists+' pase decisive FPL</p><button onclick="openPage(16,'+code+')">Profil statistic ↗</button>')
+ }).join('')+'</div><button onclick="openPage(14)">Compară jucătorii ↗</button>'+
+ card('Observațiile mele','<textarea id="notes" rows="4" placeholder="Ce ai observat în meci?"></textarea><small id="saved">Doar în acest browser</small>')
+ try{
+ const key='analist.notes.'+[club,...ids].join('.')
+ $('#notes').value=localStorage.getItem(key)||''
+ $('#notes').oninput=e=>{try{localStorage.setItem(key,e.target.value);$('#saved').textContent='Salvat local'}catch{$('#saved').textContent='Salvarea a eșuat'}}
+ }catch{$('#saved').textContent='Salvare indisponibilă'}
+}
+function scouting(code){
+ const pool=people.filter(r=>r.minutes>0).sort((a,b)=>a.name.localeCompare(b.name))
+ if(!pool.length){view.innerHTML=card('Scouting','Loturi indisponibile.');return}
+ view.innerHTML=card('Scouting · sezon curent',select('probe',pool.map(r=>r.name+' · '+r.team))+select('age',['Toți','Sub 21 de ani'])+'<div id="radar"></div>')
+ $('#probe').value=Math.max(0,pool.findIndex(r=>r.code===(code||pref.favorite)))
+ function draw(){
+ const p=pool[$('#probe').value], cohort=pool.filter(r=>r.role===p.role&&r.minutes>=450)
+ const keys=['xg','xa','goals','assists','recoveries','tackles'],labels=['xG','xA','Goluri','Pase FPL','Recuperări','Tacklinguri']
+ const rate=(r,k)=>(r[k]??r.extra?.[k])*90/r.minutes
+ const axes=keys.filter(k=>Number.isFinite(rate(p,k))&&cohort.some(r=>Number.isFinite(rate(r,k))))
+ const series=axes.map(k=>cohort.map(r=>rate(r,k)).filter(Number.isFinite))
+ const vector=r=>axes.map((k,i)=>{
+ const v=rate(r,k),s=series[i]
+ return Number.isFinite(v)?s.reduce((n,x)=>n+(x<v?1:x===v?.5:0),0)/s.length:NaN
+ })
+ const a=vector(p), point=(v,i)=>[170+v*94*Math.sin(i*2*Math.PI/a.length),134-v*94*Math.cos(i*2*Math.PI/a.length)]
+ const polygon=(values,fill)=>'<polygon points="'+values.map(point).join(' ')+'" fill="'+fill+'" stroke="currentColor"/>'
+ const radar=a.length<3?'':'<svg viewBox="0 0 340 270" style="max-width:440px;width:100%">'+[.25,.5,.75,1].map(n=>polygon(a.map(()=>n),'none')).join('')+polygon(a,'#52d59588')+axes.map((k,i)=>{const [x,y]=point(1.23,i);return '<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="currentColor" font-size="11">'+labels[keys.indexOf(k)]+' '+Math.round(a[i]*100)+'</text>'}).join('')+'</svg>'
+ const filtered=cohort.filter(r=>!+$('#age').value||r.u21===true)
+ const similar=filtered.filter(r=>r!==p&&a.length>=3).map(r=>[r,Math.hypot(...vector(r).map((v,i)=>v-a[i]))]).filter(t=>Number.isFinite(t[1])).sort((x,y)=>x[1]-y[1])
+ const link=r=>'<button onclick="openPage(16,'+r.code+')">'+esc(r.short)+'</button>'
+ $('#radar').innerHTML='<p>'+esc(p.role)+' · '+p.minutes+' minute · '+cohort.length+' jucători pe același post cu minimum 450 min. Radarul arată percentile la 90 min. '+(p.minutes<450?'Eșantion mic.':'')+'</p>'+radar+
+ '<h3>Profiluri similare</h3>'+(similar.slice(0,5).map(([r])=>link(r)).join(' ')||'Date insuficiente')+
+ '<h3>Clasament pe post · xG + xA / 90</h3>'+(filtered.length?table(['Jucător','Club','Min','xG/90','xA/90','Total/90'],filtered.sort((a,b)=>(b.xg+b.xa)/b.minutes-(a.xg+a.xa)/a.minutes).slice(0,25).map(r=>[link(r),esc(r.team),r.minutes,rate(r,'xg').toFixed(2),rate(r,'xa').toFixed(2),(rate(r,'xg')+rate(r,'xa')).toFixed(2)])):'Fără jucători eligibili cu vârstă confirmată.')
+ }
+ view.onchange=draw;draw()
+}
+function tactics(){
+ const years=Object.keys(d.zones||{}).reverse()
+ if(!years.length){view.innerHTML=card('Tactică','Lipsesc coordonatele șuturilor.');return}
+ view.innerHTML=card('Șuturi · xGTables',select('yr',years.map(y=>y+'/'+(+y+1)))+'<span id="side"></span><div id="shots"></div>')
+ function draw(reset){
+ const data=d.zones[years[$('#yr').value]], teams=Object.keys(data).sort()
+ if(reset){$('#side').innerHTML=select('squad',teams);$('#squad').value=Math.max(0,teams.indexOf(pref.club))}
+ const shots=data[teams[$('#squad').value]]||[],bins=Array(40).fill(0),pairs=new Map(),types=new Map()
+ for(const [x,y,name,type,g,xg,pass] of shots){
+ bins[Math.min(4,Math.floor(y*5))*8+Math.min(7,Math.floor(x*8))]++
+ if(pass){const key=pass+' → '+name;pairs.set(key,(pairs.get(key)||0)+1)}
+ const row=types.get(type)||[0,0,0];row[0]++;row[1]+=g;row[2]+=xg;types.set(type,row)
+ }
+ $('#shots').innerHTML='<p>Atac spre dreapta → · '+shots.length+' șuturi · intensitatea indică numărul de șuturi</p><div class="heat">'+bins.map(n=>'<span style="background:rgba(191,255,113,'+Math.sqrt(n/Math.max(1,...bins))+');color:'+(n>Math.max(...bins)*.25?'#10251b':'white')+'">'+(n||'·')+'</span>').join('')+'</div>'+table(['Situație','Șuturi','Goluri','xG'],[...types].map(([t,[n,g,x]])=>[esc(t),n,g,x.toFixed(2)]))+'<h3>Ultima pasă înainte de șut</h3>'+table(['Pasator → șuteur','Șuturi'],[...pairs].sort((a,b)=>b[1]-a[1]).slice(0,10).map(([s,n])=>[esc(s),n]))
+ }
+ view.onchange=e=>draw(e.target.id==='yr');draw(true)
+}
+function scores(){
+ const s=d.live||{}
+ view.innerHTML=card('Premier League · ESPN',s.time?'Instantaneu din '+new Date(s.time).toLocaleString('ro-RO',{timeZone:'Europe/Bucharest'})+' · ora României. Actualizare la rularea cu --refresh.':'Date indisponibile.')+
+ ((s.games||[]).map(g=>card(esc(g.teams.join(' – ')), '<strong>'+esc(g.score?.join(' – ')||'Programat')+'</strong> · '+esc(g.clock)+(g.stats.length?table(['Statistici','Gazde','Oaspeți'],g.stats.map(row=>row.map(esc))):'')+g.events.map(e=>'<p>'+esc(e.join(' · '))+'</p>').join(''))).join('')||(s.time?'Niciun meci în acest instantaneu.':''))
+}
+function experiments(){
+ const r=d.research,a=r?.audit||[]
+ view.innerHTML=!r?.metrics?card('Modele ML','Rulează research.py pentru evaluare.'):card('Test cronologic · '+r.train+' meciuri de antrenament',table(['Model','Meciuri','Precizie','Brier','Log loss'],Object.entries(r.metrics).map(([k,v])=>[esc(k),v.n,pct(v.accuracy),v.brier.toFixed(5),v.loss.toFixed(5)]))+'<p>La Brier și log loss, valorile mai mici indică probabilități mai bune.</p>')+card('Control automat · OpenFootball',a.filter(m=>m.ok).length+' din '+a.length+' scoruri coincid.<details><summary>Vezi eșantionul</summary>'+table(['Data','Meci','Scor','Referință'],a.map(m=>[esc(m.date),esc(m.home+' – '+m.away),m.score.join('–'),m.reference?.join('–')||'—']))+'</details>')
+}
+function lookup(value){
+ const q=value.trim().toLowerCase()
+ $('#hits').innerHTML=q?[[pages,0],[clubs,2],[people.map(r=>r.name),16]].flatMap(([list,page])=>list.flatMap((s,i)=>s.toLowerCase().includes(q)?['<button onclick="openPage('+(page||i)+','+(page===16?people[i].code:i)+');lookup(\'\')">'+esc(s)+'</button>']:[])).slice(0,10).join(''):''
+}
+openPage(typeof location!=='undefined' && location.hash==='#top'?10:15)
 </script></html>

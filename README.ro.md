@@ -1,4 +1,4 @@
-# Analist fotbal 2.0
+# Analist fotbal 3.0
 
 Aplicație locală pentru Premier League, fără cont de pariuri sau chei API. [English](README.md) · [Jurnal public](PREDICTIONS.md) · [Surse](SOURCES.md)
 
@@ -24,3 +24,13 @@ Raportul curent este în data/raport.md. Buletinul din data/buletin.md cuprinde 
     python vault.py data/backups/NUME.zip data/restaurat
 
 [Istoricul public](PREDICTIONS.md) folosește numai scorurile sezonului, fără datele personale din data/. Predicțiile pot diferi de cele din aplicație. Modelul nu garantează profit și nu plasează pariuri. Pentru erori, indică versiunea, data meciului și pașii de reproducere fără informații private.
+
+## Favorite și aplicație
+
+După generarea raportului, deschide Analist-fotbal.cmd pe Windows sau data/Analist-fotbal.html în browser. În Favorite → Personalizează alegi echipa și doi jucători. Selecția se salvează în profilul browserului pentru acel fișier. Folosește profiluri de browser diferite pe un calculator comun. Pentru buletinul local, data/preferences.json acceptă club, favorite (cod FPL numeric) și watch (listă de coduri). Aceste valori inițiale sunt incluse în raportul local. Nu distribui raportul sau folderul data.
+
+Scouting calculează percentile la 90 de minute pe post, cu un grup de referință de minimum 450 de minute per jucător. Similaritatea folosește distanța euclidiană între percentile. U21 se referă la vârsta la actualizarea lotului. Hărțile folosesc pozițiile șuturilor din sezoanele disponibile. Scorurile ESPN se actualizează la rularea cu --refresh.
+
+După descărcarea arhivelor cu --benchmark, poți instala opțional scikit-learn, lightgbm și xgboost. Rulează python research.py --season 2026 și apoi python epl.py --season 2026. Controlul compară automat câte 10 meciuri din fiecare sezon cu OpenFootball.
+
+Folderul docs conține jurnalul mobil RO/EN. Rulează python -m http.server 8080 --bind 127.0.0.1 --directory docs și deschide http://127.0.0.1:8080 pentru test. Numele de jucători sunt notițe locale în jurnal. Filtrul de echipă folosește numele din meciurile publicate. Pentru găzduire HTTPS folosește doar docs.

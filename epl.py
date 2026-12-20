@@ -133,7 +133,7 @@ def run(folder, year, refresh=False, now=None, prepared=None):
         estimate=dc.predict(h,a)
         mc=simulate(estimate["params"],key+dt.isoformat())
         upcoming.append(dict(match=key,kickoff=dt.isoformat(),**estimate,mc=mc,rates=rates,time=dt.astimezone(ZoneInfo("Europe/Bucharest")).strftime("%d.%m %H:%M"),prob=p))
-        r = book.setdefault(key,dict(ticket(p,o),model="Analist fotbal 2.0",experimental=estimate,kickoff=dt.isoformat(),created=now.isoformat(),quotes=[]))
+        r = book.setdefault(key,dict(ticket(p,o),model="Analist fotbal 3.0",experimental=estimate,kickoff=dt.isoformat(),created=now.isoformat(),quotes=[]))
         if r["kickoff"] != dt.isoformat():
             r["rescheduled"] = True
         elif not r["quotes"] or r["quotes"][-1][1]!=o:

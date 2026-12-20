@@ -13,6 +13,7 @@ For reports use the same project folder across runs. If workspace has analist-fo
 - Club name: read data/profiles.json and compare home, away, last five and last ten. Include xG coverage.
 - Cum stăm: report settled prospective predictions separately from retrospective results, Brier and sample sizes.
 - Unde am greșit: inspect data/backtest.json, count misses by outcome, compare models on the same fixtures, avoid causal claims.
+For a personal daily briefing, include the private favorites from data/buletin.md if present. Browser selections are local to the browser and do not update this file. Never publish personal choices, the generated HTML, notes or local data. Scores in the Scoruri tab are timestamped snapshots, not a continuous feed. Scouting uses per-90 role percentiles. Tactică is shot locations and final passes only. Modele ML shows a historical comparison only.
 Use virtual records only. Never disclose local history, interact with betting accounts or guarantee outcomes.
 
 For data quality questions use the Calitatea datelor tab or read quality-YYYY.json. CLI runs create local data/backups snapshots and data/changes.jsonl. Restore only to a new folder with vault.py. Never overwrite the original ledger during recovery.

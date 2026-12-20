@@ -18,7 +18,7 @@ def parse(teams,players):
             continue
         for key in ("team","id","element_type","code"):
             r[key]=int(r[key])
-        r.update(removed=False,chance_of_playing_next_round=None,status="",team_join_date=None)
+        r.update(birth_date=None,removed=False,chance_of_playing_next_round=None,status="",team_join_date=None)
         info["elements"].append(r)
     people=roster(info,{})
     if len(set(i["code"] for i in people))!=len(people):

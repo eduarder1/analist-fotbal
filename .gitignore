@@ -2,3 +2,4 @@ data/
 .tools/
 __pycache__/
 *.pyc
+docs/spot.mp4

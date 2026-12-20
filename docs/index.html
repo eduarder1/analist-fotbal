@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ro"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analist fotbal · Premier League</title>
+<meta name="theme-color" content="#09141b"><link rel="manifest" href="app.webmanifest"><link rel="icon" href="logo.svg">
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:880px;padding:24px 5%;font:16px/1.5 system-ui;color:#f5fbf4;background:radial-gradient(ellipse at top right,#18403e,transparent 58vh),#09141b}
+header,summary,.line{display:flex;align-items:center;gap:12px}header{font-weight:bold;font-size:23px;margin-bottom:32px}
+h1{font-size:clamp(32px,6vw,57px);letter-spacing:-.05em;line-height:1.05;margin:12px 0 24px}b,summary,a{color:#bcfa73}
+small,p,label{color:#afc7cf}details,article{background:#142832;padding:20px;border-radius:20px;margin:14px 0;border:1px solid #33515b}
+summary,button{cursor:pointer;font-weight:bold}button,input,select{padding:12px;border:1px solid #476356;border-radius:12px;background:#0b1c24;color:white;font:inherit;max-width:100%}input,select{display:block;width:100%;margin:4px 0 13px}button:first-of-type{background:#bcfa73;color:#09141b}header button{margin-left:auto;font-size:14px}
+.bar{display:flex;gap:3px;height:9px;margin:16px 0}.bar span{border-radius:8px}.line{justify-content:space-between;font-size:14px}h2{font-size:22px;margin:8px 0}video{display:block;max-height:68vh;max-width:100%;margin:16px auto;border-radius:18px}
+</style>
+<header><img width="42" src="logo.svg" alt="">Analist fotbal<button id="lang">EN</button></header>
+<small>PREMIER LEAGUE · 2026 / 27</small><h1 id="title"></h1>
+<details id="settings"><summary id="personal"></summary>
+<form id="choices"><label><span id="clubLabel"></span><input id="club" list="teams" maxlength="60"><datalist id="teams"></datalist></label>
+<label><span id="playerLabel"></span><input id="player" maxlength="60"></label>
+<label><span id="watchLabel"></span><input id="watch" maxlength="60"></label>
+<button id="save"></button> <button type="button" id="clear"></button></form></details>
+<p id="info"></p><div id="matches"></div>
+<details id="promo" hidden><summary>Spot · 24 s · RO</summary><video controls playsinline preload="none" src="spot.mp4"></video></details>
+<p id="note"></p><a href="https://github.com/eduarder1/analist-fotbal">GitHub · Analist fotbal</a>
+<script>
+const $=id=>document.getElementById(id)
+let data={},prefs={},en=false,offline=false
+try{prefs=JSON.parse(localStorage.getItem('af.public'))||{};en=!!prefs.en}catch{}
+const tr=(a,b)=>en?b:a
+function save(){
+ prefs={club:$('club').value.trim(),player:$('player').value.trim(),watch:$('watch').value.trim(),en}
+ try{localStorage.setItem('af.public',JSON.stringify(prefs))}catch{alert(tr('Salvare blocată','Storage unavailable'))}
+ $('settings').open=false;render()
+}
+$('lang').onclick=()=>{en=!en;render()}
+$('choices').onsubmit=e=>{e.preventDefault();save()}
+$('clear').onclick=()=>{$('club').value=$('player').value=$('watch').value='';save()}
+function render(){
+ document.documentElement.lang=en?'en':'ro'
+ $('lang').textContent=en?'RO':'EN'
+ $('title').textContent=prefs.club||tr('Jurnalul meciurilor','Match journal')
+ $('personal').textContent=[prefs.player,prefs.watch].filter(Boolean).join(' · ')||tr('Personalizează favoritele','Customize favorites')
+ $('clubLabel').textContent=tr('Filtrează după club','Filter by club')
+ $('playerLabel').textContent=tr('Jucătorul preferat · notă personală','Favorite player · private note')
+ $('watchLabel').textContent=tr('De urmărit · notă personală','Watch list · private note')
+ $('save').textContent=tr('Salvează','Save');$('clear').textContent=tr('Șterge','Clear')
+ $('teams').replaceChildren();$('club').placeholder=tr('Toate echipele','All teams')
+ const clubs=new Set(Object.keys(data).flatMap(k=>k.split(' vs ')))
+ if(prefs.club)clubs.add(prefs.club)
+ for(const name of [...clubs].sort())$('teams').append(new Option(name,name))
+ if(!$('settings').open){$('club').value=prefs.club||'';$('player').value=prefs.player||'';$('watch').value=prefs.watch||''}
+ $('matches').replaceChildren()
+ const rows=Object.entries(data).filter(([k])=>!prefs.club||k.toLowerCase().split(' vs ').includes(prefs.club.trim().toLowerCase())).sort(([,a],[,b])=>a.kickoff.localeCompare(b.kickoff))
+ $('info').textContent=(offline?tr('Copie locală · ','Cached · '):'')+rows.length+tr(' meciuri · ora dispozitivului',' games · device time')
+ for(const [name,r] of rows){
+ const card=document.createElement('article')
+ function add(tag,text){const el=document.createElement(tag);el.textContent=text;card.append(el);return el}
+ add('small',new Date(r.kickoff).toLocaleString(en?'en-GB':'ro-RO'))
+ add('h2',name)
+ if(r.changed){add('p',tr('Reprogramat','Rescheduled'))}
+ else{
+ if(r.score)add('b',r.score.join(' – '))
+ const bar=add('div',''),line=add('div','');bar.className='bar';line.className='line'
+ r.probabilities.forEach((v,i)=>{
+ const block=document.createElement('span'),txt=document.createElement('span')
+ block.style.background=['#bcfa73','#a9bcc5','#77d5fe'][i];block.style.width=v*100+'%'
+ txt.textContent=['1','X','2'][i]+' · '+(v*100).toFixed(1)+'%';bar.append(block);line.append(txt)
+ })
+ }
+ $('matches').append(card)
+ }
+ $('note').textContent=tr('Estimări Dixon–Coles din rezultate Football-Data. Numele rămân în acest browser. Pentru statistici individuale descarcă aplicația completă. 18+ · Pariurile implică risc de pierdere.','Dixon–Coles estimates based on Football-Data results. Names stay in this browser. Download the full app for player stats. 18+ · Gambling involves risk of loss.')
+}
+render()
+fetch('https://raw.githubusercontent.com/eduarder1/analist-fotbal/main/public-2026.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(j=>{data=j;render();try{localStorage.setItem('af.log',JSON.stringify(data))}catch{}}).catch(()=>{offline=true;try{data=JSON.parse(localStorage.getItem('af.log'))||{}}catch{}render()})
+if(location.protocol==='file:'){
+ const video=document.querySelector('video')
+ video.onloadedmetadata=()=>{$('promo').hidden=false}
+ video.preload='metadata';video.load()
+}else fetch('./spot.mp4',{method:'HEAD'}).then(r=>{$('promo').hidden=!r.ok||!r.headers.get('content-type')?.includes('video')}).catch(()=>{})
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js')
+</script></html>

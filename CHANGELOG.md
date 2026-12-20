@@ -1,5 +1,8 @@
 # Release history
 
+## 3.0
+Browser favorites, player scouting, historical shot maps, ESPN snapshots, optional offline model research, desktop launcher and a separate mobile journal.
+
 ## 2.0
 Interactive calendar, player comparison, team pitch, responsive navigation, bilingual guide, GitHub tests and independent public forecast log.
 

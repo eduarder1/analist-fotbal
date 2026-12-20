@@ -493,6 +493,8 @@ def prepare(folder,year,now,refresh,history=1,archives=False,strict=True,fpl=Fal
     from context_epl import context
     context(folder,year,now,fixtures,games,refresh and fpl,notes)
     if refresh:
+        from scout import live
+        live(folder,now,notes)
         from briefing import check
         check(folder,now,fixtures,notes)
     report=audit(folder,year,games,fixtures,notes,now)
