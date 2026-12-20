@@ -62,7 +62,7 @@ def protect(old,new):
         for match,r in before.items():
             current=after.get(match,{})
             if match not in after or any(r.get(k)!=current.get(k) for k in
-                    ("prob","pick","odds","kickoff","created","model")):
+                    ("prob","pick","odds","kickoff","created","model","experimental")):
                 raise ValueError("Frozen forecast modified: "+match)
             if current.get("quotes",[])[:len(r.get("quotes",[]))]!=r.get("quotes",[]):
                 raise ValueError("Price history modified: "+match)

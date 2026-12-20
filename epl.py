@@ -1,5 +1,7 @@
 """Offline-first Premier League paper simulation."""
 import argparse
+from itertools import groupby
+from dixon import Dixon, simulate
 from models import Adaptive, poisson, Form, metrics, blend
 from quality import prepare, pairs, code
 import json
@@ -78,30 +80,38 @@ def run(folder, year, refresh=False, now=None, prepared=None):
     form = Form()
     model = Adaptive()
     quality = {(r["dt"],h,a):r["xg"] for y in (year-1,year) for (h,a),r in archive[y].items()}
-    for dt,h,a,s,o in prev+current:
-        if dt >= now:
-            continue
-        p = forecast(ratings,h,a)
-        rates = form.rates(h,a)
-        goals = poisson(*rates)
-        prediction = model.predict(p,goals,rates)
-        model.observe(outcome(s))
-        xg = quality.get((dt,h,a))
-        form.update(h,a,s,xg)
-        learn(ratings,h,a,s,p)
-        if (h,a) not in archive[year] or archive[year][h,a]['dt']!=dt:
-            continue
-        history.append(dict(ticket(prediction,o),status=archive[year][h,a]['status'],mix=blend(p,goals),rates=rates,elo=p,poisson=goals,xg=xg,score=s,date=dt.date().isoformat(),home=h,away=a))
-        key = h+" vs "+a
-        if key in book and book[key]["kickoff"] == dt.isoformat():
-            book[key]["score"] = s
-        for team,g,c in [(h,*s),(a,*s[::-1])]:
-            t = table[team]
-            t[0] += 3 if g>c else int(g==c)
-            t[1] += g-c
-            t[2] += g
-            t[3] += 1
-            t[4] = (t[4]+("V" if g>c else "E" if g==c else "Î"))[-5:]
+    dc = Dixon()
+    for day,group in groupby(prev+current,key=lambda row:row[0].date()):
+        pending=[]
+        for dt,h,a,s,o in group:
+            if dt>=now:
+                continue
+            p=forecast(ratings,h,a)
+            rates=form.rates(h,a)
+            goals=poisson(*rates)
+            prediction=model.predict(p,goals,rates)
+            xg=quality.get((dt,h,a))
+            estimate=dc.predict(h,a)
+            pending.append((h,a,s,p,xg,estimate,model.features,model.last))
+            if (h,a) not in archive[year] or archive[year][h,a]['dt']!=dt:
+                continue
+            history.append(dict(ticket(prediction,o),**estimate,status=archive[year][h,a]['status'],mix=blend(p,goals),rates=rates,elo=p,poisson=goals,xg=xg,score=s,date=dt.date().isoformat(),home=h,away=a))
+            key = h+" vs "+a
+            if key in book and book[key]["kickoff"] == dt.isoformat():
+                book[key]["score"] = s
+            for team,g,c in [(h,*s),(a,*s[::-1])]:
+                t = table[team]
+                t[0] += 3 if g>c else int(g==c)
+                t[1] += g-c
+                t[2] += g
+                t[3] += 1
+                t[4] = (t[4]+("V" if g>c else "E" if g==c else "Î"))[-5:]
+        for h,a,s,p,xg,estimate,features,last_probs in pending:
+            model.features,model.last=features,last_probs
+            model.observe(outcome(s))
+            form.update(h,a,s,xg)
+            learn(ratings,h,a,s,p)
+            dc.update(h,a,s,xg,estimate)
     last = history[-1]["date"] if history else "—"
     lines = [f"# Analist fotbal · Premier League · {year}/{year+1}", "",
              f"Raport {now:%Y-%m-%d %H:%M %Z} · Ultimul rezultat inclus {last}",
@@ -120,8 +130,10 @@ def run(folder, year, refresh=False, now=None, prepared=None):
         p = forecast(ratings,h,a)
         rates = form.rates(h,a)
         p = model.predict(p,poisson(*rates),rates)
-        upcoming.append(dict(match=key,rates=rates,time=dt.astimezone(ZoneInfo("Europe/Bucharest")).strftime("%d.%m %H:%M"),prob=p))
-        r = book.setdefault(key,dict(ticket(p,o),model="Analist fotbal 1.1",kickoff=dt.isoformat(),created=now.isoformat(),quotes=[]))
+        estimate=dc.predict(h,a)
+        mc=simulate(estimate["params"],key+dt.isoformat())
+        upcoming.append(dict(match=key,**estimate,mc=mc,rates=rates,time=dt.astimezone(ZoneInfo("Europe/Bucharest")).strftime("%d.%m %H:%M"),prob=p))
+        r = book.setdefault(key,dict(ticket(p,o),model="Analist fotbal 1.3",experimental=estimate,kickoff=dt.isoformat(),created=now.isoformat(),quotes=[]))
         if r["kickoff"] != dt.isoformat():
             r["rescheduled"] = True
         elif not r["quotes"] or r["quotes"][-1][1]!=o:
@@ -183,6 +195,7 @@ def benchmark(folder,year,archive):
             all_rows.extend(rows)
             results[str(y)]=metrics(rows)
     results["total"]=metrics(all_rows)
+    results["Ultimele 2 sezoane"]=metrics(all_rows[-760:])
     save(folder/f"evaluation-{year}.json",json.dumps(results,indent=2).encode())
 
 

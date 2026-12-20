@@ -36,7 +36,7 @@ def metrics(rows):
     if not rows:
         return {}
     result = {}
-    for key in ["elo","poisson","mix","prob"]:
+    for key in ["elo","poisson","mix","prob","dc","cal"]:
         pairs = [(r[key],0 if r["score"][0]>r["score"][1] else 1 if r["score"][0]==r["score"][1] else 2) for r in rows]
         result[key] = dict(n=len(rows),accuracy=mean(p.index(max(p))==i for p,i in pairs),
             draws=sum(p.index(max(p))==1 for p,i in pairs),

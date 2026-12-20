@@ -49,3 +49,9 @@ Restore to a new folder, substituting the archive filename, then inspect the rec
 Concurrent CLI updates are blocked by data/.update.lock. If the process is killed, verify no update is running and check the last archive before clearing a stale lock. Publication rolls back on ordinary file errors but cannot guarantee recovery during a power failure.
 
 Open the Calitatea datelor tab for field coverage, local timestamps and match filters by status and club.
+
+## v1.3 · Goal laboratory
+
+The experimental Dixon–Coles model learns attack, defence, league baseline and home advantage from previous match days. It adjusts probabilities for 0–0, 0–1, 1–0 and 1–1 with a bounded online correlation parameter. A separate power calibration uses prior outcomes. All models forecast the entire UK match day before updating. Historical inputs can include later source corrections. The ten-season replay and last two seasons are walk-forward diagnostics, not untouched live trials. Compare Brier and log loss as well as accuracy.
+
+The Laborator tab draws 100,000 reproducible scores per upcoming match from the 0–20 grid. Sampling illustrates the model, not an independent forecast. The original adaptive model still drives the virtual journal. Run python test_dixon.py for numerical tests.

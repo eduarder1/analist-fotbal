@@ -5,18 +5,18 @@
 <main><header><strong><i>◈</i> Analist <i>fotbal</i></strong><small id="date"></small></header><nav></nav><section></section>
 <footer>Premier League · Instantaneu local · Ora României · Date Football-Data.co.uk și rezultate verificate manual · Simulare fără bani reali. Estimările au marjă de eroare.</footer></main>
 <script>
-const d=__DATA__, $=s=>document.querySelector(s), pct=x=>(x*100).toFixed(1)+'%', clubs=Object.keys(d.profiles), names={elo:'Elo',poisson:'Poisson',mix:'Media simplă',prob:'Adaptiv'}, esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'), rows=d.rows
+const d=__DATA__, $=s=>document.querySelector(s), pct=x=>(x*100).toFixed(1)+'%', clubs=Object.keys(d.profiles), names={elo:'Elo',poisson:'Poisson',mix:'Media simplă',prob:'Adaptiv',dc:'Dixon–Coles',cal:'DC calibrat'}, esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'), rows=d.rows
 const form=s=>[...s].map(x=>'<span class="pill '+x+'">'+x+'</span>').join('')
 const table=(heads,body)=>'<table><thead><tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+body.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
 const card=(title,s)=>'<div class="card"><h2>'+title+'</h2>'+s+'</div>', trio=a=>'<div class="trio">'+a.map(([k,v])=>'<div><small>'+k+'</small><strong>'+v+'</strong></div>').join('')+'</div>'
 const select=(id,opts)=>'<select aria-label="'+id+'" id="'+id+'">'+opts.map((t,i)=>'<option value="'+i+'">'+esc(t)+'</option>').join('')+'</select>'
 const probs=p=>trio(['1 · Gazde','X · Egal','2 · Oaspeți'].map((l,i)=>[l,pct(p[i])]))+'<div class="bar">'+p.map(v=>'<span style="width:'+pct(v)+'"></span>').join('')+'</div>'
 const result=r=>Math.sign(r.score[1]-r.score[0])+1, hit=(r,key='prob')=>r[key].indexOf(Math.max(...r[key]))===result(r)
-const view=$('section'), pages=['Etapa','Scenarii','Echipe','Modele','Istoric','Calitatea datelor']
+const view=$('section'), pages=['Etapa','Scenarii','Echipe','Modele','Istoric','Calitatea datelor','Laborator']
 $('#date').textContent='Premier League · '+d.year+'/'+(d.year+1)+' · '+d.stamp
 function openPage(i,k=0){view.onchange=null;
  $('nav').innerHTML=pages.map((t,j)=>'<button class="'+(i===j?'active':'')+'" onclick="openPage('+j+')">'+t+'</button>').join('')
- ;[overview,scenario,team,models,historyPage,qualityPage][i](k)
+ ;[overview,scenario,team,models,historyPage,qualityPage,lab][i](k)
 }
 function overview(){
  let m=d.next[0],last=rows.slice(-8).reverse()
@@ -68,6 +68,15 @@ function historyPage(){
  table(['Meci','Starea datelor','Data','1','X','2','Final','Evaluare'],a.reverse().map(r=>[esc(r.home+' – '+r.away),r.status,r.date,...r[k].map(pct),r.score.join('–'),hit(r,k)?'<b>Corect</b>':'Eroare']))
  }
  view.onchange=draw;draw()
+}
+function lab(){
+ if(!d.next.length){view.innerHTML=card('Laborator','Nu există partide programate în sursă.');return}
+ view.innerHTML=card('Laborator · Premier League',select('partida',d.next.map(m=>m.match+' · '+m.time))+'<p>Experiment separat de jurnalul inițial. Probabilități pentru gazde, egal și oaspeți.</p>')+'<div id="lab"></div>'
+ function show(){
+ const m=d.next[$('#partida').value],p=m.params
+ $('#lab').innerHTML='<div class="grid">'+card('Comparație 1 / X / 2',table(['Model','1','X','2'],[['Adaptiv',m.prob],['Dixon–Coles',m.dc],['DC calibrat',m.cal],['Simulare DC',m.mc.prob]].map(([l,v])=>[l,...v.map(pct)]))+'<p>Modelul calibrat ajustează câtă încredere acordă estimării inițiale, folosind numai rezultate anterioare.</p>')+card('100.000 de simulări',table(['Scor frecvent','Frecvență'],m.mc.scores.map(([h,a,v])=>[h+' – '+a,pct(v)]))+'<p>Simularea reproduce distribuția Dixon–Coles. Diferențele mici provin din eșantionare.</p>')+'</div>'+card('Cum citești estimarea',trio([['Goluri gazde',p[0].toFixed(2)],['Goluri oaspeți',p[1].toFixed(2)],['Efect teren','×'+m.advantage.toFixed(2)]])+'<p>Rate estimate din atacul fiecărei echipe și apărarea adversarei. Corecția Dixon–Coles modifică doar scorurile 0–0, 0–1, 1–0 și 1–1.</p>')
+ }
+ view.onchange=show;show()
 }
 function qualityPage(){
  const a=d.audit,finals=a.records.filter(r=>r.score),states=['Verificat','Parțial','Neverificat','Conflict','Indisponibil']
