@@ -153,7 +153,7 @@ def read(raw,year,now,fixtures=False,ref=None,extra=None,strict=True):
         odds = []
         for side in "HDA":
             try:
-                odds.extend(numeric([r.get("Avg"+side)],1.00001,999))
+                odds.extend(numeric([r.get("Avg"+side,r.get("BbAv"+side))],1.00001,999))
             except (TypeError,ValueError):
                 odds.append(0)
         s = None if fixtures else [int(r["FTHG"]),int(r["FTAG"])]

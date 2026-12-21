@@ -43,6 +43,9 @@ def render(folder,year,now,rows,table,upcoming,book,stats,audit):
             data["combined"][str(n)]=combine({k:data["windows"][k] for k in keys})
     from briefing import build
     data['briefing']=build(folder,now,year,data)
+    from performance import compare, journal
+    data["performance"]={"Sezon curent":compare(rows),**load(folder/f"baseline-{year}.json",{})}
+    data["frozen"]=journal(book)
     from matchday import publish
     publish(folder,data,now)
     from scout import integrate

@@ -40,3 +40,9 @@ Scouting calculează percentile la 90 de minute pe post, cu un grup de referinț
 După descărcarea arhivelor cu --benchmark, poți instala opțional scikit-learn, lightgbm și xgboost. Rulează python research.py --season 2026 și apoi python epl.py --season 2026. Controlul compară automat câte 10 meciuri din fiecare sezon cu OpenFootball.
 
 Folderul docs conține jurnalul mobil RO/EN. Rulează python -m http.server 8080 --bind 127.0.0.1 --directory docs și deschide http://127.0.0.1:8080 pentru test. Numele de jucători sunt notițe locale în jurnal. Filtrul de echipă folosește numele din meciurile publicate. Pentru găzduire HTTPS folosește doar docs.
+
+## Performanță
+
+Rulează cu --benchmark pentru a compara zece sezoane și ultimele două. Folosim mediile istorice Football-Data AvgH, AvgD, AvgA sau BbAvH, BbAvD, BbAvA pentru fișierele vechi. Normalizăm inversele celor trei cote ca să însumeze 1. Comparația combinată este o medie aritmetică între piață și Dixon–Coles calibrat. Precizia comună exclude egalitățile la primul loc. Brier și log loss includ toate meciurile eligibile. Datele istorice nu garantează prețuri disponibile cu 45 de minute înainte de start. Testul retrospectiv nu măsoară profitul și nu este o evaluare a ChatGPT.
+
+În Ziua meciului, diferența sub 10 puncte procentuale este un semnal descriptiv de meci strâns. Modelele pot indica favorite diferite. Jurnalul afișează prima estimare și schimbările de preț preluate înainte de start, fără reprogramări.

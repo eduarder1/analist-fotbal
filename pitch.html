@@ -27,13 +27,13 @@ const card=(title,s)=>'<div class="card"><h2>'+title+'</h2>'+s+'</div>', trio=a=
 const select=(id,opts)=>'<select aria-label="'+id+'" id="'+id+'">'+opts.map((t,i)=>'<option value="'+i+'">'+esc(t)+'</option>').join('')+'</select>'
 const probs=p=>trio(['1 · Gazde','X · Egal','2 · Oaspeți'].map((l,i)=>[l,pct(p[i])]))+'<div class="bar">'+p.map(v=>'<span style="width:'+pct(v)+'"></span>').join('')+'</div>'
 const result=r=>Math.sign(r.score[1]-r.score[0])+1, hit=(r,key='prob')=>r[key].indexOf(Math.max(...r[key]))===result(r)
-const view=$('section'), pages=['Etapa','Scenarii','Echipe','Modele','Istoric','Calitatea datelor','Laborator','Statistici','Jucători','Context','Top jucători','Evaluare','Calendar','Teren','Duel','Favorite','Scouting','Tactică','Scoruri','Modele ML','Ziua meciului']
+const view=$('section'), pages=['Etapa','Scenarii','Echipe','Modele','Istoric','Calitatea datelor','Laborator','Statistici','Jucători','Context','Top jucători','Evaluare','Calendar','Teren','Duel','Favorite','Scouting','Tactică','Scoruri','Modele ML','Ziua meciului','Performanță']
 $('#date').textContent='Premier League · '+d.year+'/'+(d.year+1)+' · '+d.stamp
 function openPage(i,k=0){view.onchange=null;
  if(typeof window!=='undefined'){window.scrollTo(0,0);$('#hits').innerHTML=''}
- $('nav').innerHTML=[20,15,0,18,12,13,9,2,8,10,14,16,17,7,5,1,6,3,19,4,11].map(j=>'<button class="'+(i===j?'active':'')+'" onclick="openPage('+j+')">'+pages[j]+'</button>').join('')
+ $('nav').innerHTML=[20,21,15,0,18,12,13,9,2,8,10,14,16,17,7,5,1,6,3,19,4,11].map(j=>'<button class="'+(i===j?'active':'')+'" onclick="openPage('+j+')">'+pages[j]+'</button>').join('')
  $('nav button.active')?.scrollIntoView?.({block:'nearest',inline:'nearest'})
- ;[overview,scenario,team,models,historyPage,qualityPage,lab,advanced,players,matchContext,leaders,reviewPage,calendar,pitch,compare,favorites,scouting,tactics,scores,experiments,matchDay][i](k)
+ ;[overview,scenario,team,models,historyPage,qualityPage,lab,advanced,players,matchContext,leaders,reviewPage,calendar,pitch,compare,favorites,scouting,tactics,scores,experiments,matchDay,performancePage][i](k)
 }
 function calendar(){
  const list=[...new Set([...rows.map(r=>r.date),...d.next.map(r=>r.kickoff.slice(0,10))])].sort()
@@ -367,25 +367,52 @@ function tactics(){
  }
  view.onchange=e=>draw(e.target.id==='yr');draw(true)
 }
+function performancePage(){
+ const periods=Object.keys(d.performance)
+ const stamp=s=>new Date(s).toLocaleString('ro-RO',{timeZone:'Europe/Bucharest'})
+ const entries=d.frozen.map(r=>'<details><summary>'+esc(r.match)+' · '+stamp(r.kickoff)+'</summary><p>Prima estimare · '+stamp(r.created)+' · '+(r.frozen?r.frozen.map(pct).join(' / '):'fără model calibrat')+' · '+(r.score?r.score.join('–'):'în așteptare')+'</p>'+
+ (r.quotes.length?table(['Observație','1','X','2'],r.quotes.map(([s,v])=>[stamp(s),...v.map(x=>x.toFixed(2))])):'Fără cote complete înainte de start.')+'</details>').join('')
+ view.innerHTML=card('Modelul și piața',select('period',periods)+'<div id="benchmarks"></div>')+
+ card('Jurnal înainte de start','<p>Prima estimare și schimbările observate ale cotelor medii. Orele indică preluarea datelor. Reprogramările și intrările tardive sunt excluse.</p>'+(entries||'Nicio înregistrare eligibilă.'))
+ function draw(){
+ const r=d.performance[periods[$('#period').value]],labels={...names,market:'Piață fără marjă',blend:'50% calibrat + 50% piață'}
+ if(!r.used){$('#benchmarks').innerHTML='Fără meciuri cu date complete.';return}
+ const [n,a,b,c]=r.paired
+ $('#benchmarks').innerHTML='<p>Test retrospectiv · '+r.used+' din '+r.total+' meciuri cu cote complete. Probabilitățile pieței sunt proporționale cu 1 / cotă.</p>'+
+ (n?trio([['DC calibrat',pct(a/n)],['Piață',pct(b/n)],['Combinație',pct(c/n)]])+'<p>Rezultat corect pe aceleași '+n+' partide cu un singur favorit 1/X/2 în toate cele trei estimări.</p>':'')+
+ table(['Metodă','Corecte','Brier','Log loss'],Object.entries(r.metrics).map(([k,v])=>[labels[k],v.hits+' / '+v.decisions,v.brier.toFixed(4),v.loss.toFixed(4)]))+
+ '<p>Scorurile Brier și log loss mai mici sunt mai bune. Precizia exclude egalitățile de probabilitate la vârf. Nu măsoară profitul.</p><h3>Când diferă favoriții?</h3>'+
+ table(['Situație','Meciuri','DC corecte','Piață corecte'],Object.entries(r.splits).map(([k,v])=>[({same:'Acord',different:'Dezacord',close:'Diferență sub 10 pp',clear:'Diferență ≥ 10 pp'})[k],...v]))+
+ '<p>Diferența se referă la primele două probabilități ale modelului calibrat. Cele două grupări se suprapun.</p><h3>Calibrare · toate cele trei rezultate</h3>'+
+ table(['Interval','Estimări','Medie model','Frecvență reală'],r.bins.map(([i,count,p,q])=>[10*i+'–'+(i+1)*10+'%',count,pct(p),pct(q)]))
+ }
+ $('#period').value=Math.max(0,periods.indexOf('Zece sezoane'))
+ $('#period').onchange=draw;draw()
+}
 function matchDay(){
  const r=d.matchday,p=r.pick
  const clock=v=>new Date(v).toLocaleString('ro-RO',{timeZone:'Europe/Bucharest'})
  const now=new Date(),date=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Bucharest'}).format(now)
- const valid=r.date===date&&p&&new Date(p.kickoff)>now&&now-new Date(p.read)<=21600000
+ const valid=r.date===date&&p&&new Date(p.kickoff)>now&&now-new Date(p.read)<=900000
  function prices(g){
  const v=g.threeWay
  if(new Date(g.kickoff)<=now)return '<p>Ora de start a trecut.</p>'
  if(!v)return '<p>Estimări indisponibile.</p>'
  const fresh=v.read&&now-new Date(v.read)<=900000&&now-new Date(v.read)>=-300000
  const available=fresh&&v.rows.some(t=>t.market!=null)
- return '<h3>1 / X / 2 · 90 min</h3>'+table(['Rezultat','Model','Cotă teoretică','Piață'],v.rows.map(t=>[t.outcome+' · '+esc(t.label),pct(t.probability),t.fair.toFixed(2),fresh&&t.market!=null?t.market.toFixed(2):'—']))+
+ const o=g.outlook
+ return '<h3>Rezultat cel mai probabil · '+esc(o.label)+'</h3>'+
+ table(['Echipă','Victorie','Egal','Înfrângere'],o.teams.map(t=>[esc(t.name),pct(t.win),pct(t.draw),pct(t.lose)]))+
+ '<p>Diferență între primele două rezultate · '+(o.gap*100).toFixed(1)+' puncte procentuale. '+(o.gap<.10?'Meci strâns. ':'')+
+ (o.agreement?'Același rezultat în cele trei modele.':'Modelele diferă. DC calibrat / DC / adaptiv · '+o.alternatives.map(esc).join(' / '))+'</p>'+
+ '<h3>1 / X / 2 · 90 min</h3>'+table(['Rezultat','Model','Cotă teoretică','Piață'],v.rows.map(t=>[t.outcome+' · '+esc(t.label),pct(t.probability),t.fair.toFixed(2),fresh&&t.market!=null?t.market.toFixed(2):'—']))+
  '<p>'+esc(v.model)+' · cotă teoretică = 1 / probabilitate. '+(available?'Football-Data · medii preluate '+clock(v.read):'Cote medii indisponibile sau mai vechi de 15 minute.')+'</p><small>Alertă planificată · '+clock(g.alert)+'</small>'
  }
  const list=games=>games.map(g=>card(esc(g.time)+' · '+esc(g.match),
  table(['Echipă','Ultimele 5','Goluri'],g.teams.map(t=>[esc(t.name),t.n?form(t.form):'—',t.n?t.scored+' – '+t.conceded:'—']))+
  prices(g)+(g.reason?'<p>'+esc(g.reason)+'</p>':''))).join('')
  view.innerHTML='<article><small>Premier League · '+clock(r.generated)+' · România</small><h1>Ziua meciului</h1>'+
- (valid?'<h2>'+esc(p.match)+' · '+p.outcome+' · '+esc(p.label)+'</h2>'+trio([['Cota medie',p.odds],['Minim',pct(p.low)],['Maxim',pct(p.high)]])+
+ (valid?'<small>Filtru experimental bazat pe preț · separat de favorită</small><h2>'+esc(p.match)+' · '+p.outcome+' · '+esc(p.label)+'</h2>'+trio([['Cota medie',p.odds],['Minim',pct(p.low)],['Maxim',pct(p.high)]])+
  '<p>Simulare 1/X/2 la 90 min · Football-Data · preluare '+clock(p.read)+'. Modele corelate, fără garanții.</p>':
  '<p>'+(r.date!==date?'Raport din altă zi. Actualizează datele.':r.today.length?'Fără selecție activă.':'Nicio partidă viitoare în programul zilei din această copie.')+'</p>')+
  '</article>'+list(r.today)+(r.preview.length?'<h2>Următoarele două zile</h2>'+list(r.preview):'')+

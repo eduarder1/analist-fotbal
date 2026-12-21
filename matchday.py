@@ -4,6 +4,7 @@ from math import isfinite
 from zoneinfo import ZoneInfo
 import json
 from quality import store, code
+from performance import outlook
 
 RO = ZoneInfo("Europe/Bucharest")
 
@@ -21,8 +22,8 @@ def screen(game, teams, audit, now):
         return [], "Conflict în datele sezonului."
     files = audit["files"]
     for key in ("fixtures.csv",code(audit["year"])+".csv",f'fpl-{audit["year"]}.json'):
-        if not files.get(key) or not -300 <= (now-datetime.fromisoformat(files[key])).total_seconds() <= 21600:
-            return [], "Date lipsă sau mai vechi de șase ore."
+        if not files.get(key) or not -300 <= (now-datetime.fromisoformat(files[key])).total_seconds() <= (900 if key=='fixtures.csv' else 21600):
+            return [], "Cote mai vechi de 15 minute, alte date peste șase ore sau surse lipsă."
     h,a = game["match"].split(" vs ")
     if not any(r["home"]==h and r["away"]==a and r["dt"]==game["kickoff"] and
                {"FPL","Football-Data"}.issubset(r["sources"]) for r in audit["records"]):
@@ -78,6 +79,8 @@ def build(data,now):
         item=dict(match=g["match"],kickoff=g["kickoff"],
                   alert=(start-timedelta(minutes=45)).isoformat(),
                   threeWay=three_way(g,data["audit"],now),time=start.strftime("%d.%m %H:%M"),days=delta,teams=teams)
+        if item["threeWay"]:
+            item["outlook"]=outlook(g)
         if delta==0:
             candidates,item["reason"]=screen(g,teams,data["audit"],now)
             choices.extend(candidates)
