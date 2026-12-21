@@ -46,3 +46,9 @@ Folderul docs conține jurnalul mobil RO/EN. Rulează python -m http.server 8080
 Rulează cu --benchmark pentru a compara zece sezoane și ultimele două. Folosim mediile istorice Football-Data AvgH, AvgD, AvgA sau BbAvH, BbAvD, BbAvA pentru fișierele vechi. Normalizăm inversele celor trei cote ca să însumeze 1. Comparația combinată este o medie aritmetică între piață și Dixon–Coles calibrat. Precizia comună exclude egalitățile la primul loc. Brier și log loss includ toate meciurile eligibile. Datele istorice nu garantează prețuri disponibile cu 45 de minute înainte de start. Testul retrospectiv nu măsoară profitul și nu este o evaluare a ChatGPT.
 
 În Ziua meciului, diferența sub 10 puncte procentuale este un semnal descriptiv de meci strâns. Modelele pot indica favorite diferite. Jurnalul afișează prima estimare și schimbările de preț preluate înainte de start, fără reprogramări.
+
+## Scenariile zilei
+
+Pe fiecare partidă, distribuția scorurilor Dixon–Coles este ajustată proporțional pentru a reproduce probabilitățile calibrate 1/X/2. Din fiecare categorie păstrăm rezultatul cu probabilitatea cea mai mare, excluzând egalitățile. Categoriile sunt rezultat final, total 2,5 goluri și ambele marchează. Clasamentul preferă partide diferite înainte de a completa cu alte categorii din aceeași partidă. Se afișează maximum trei scenarii. Estimările aceluiași meci sunt dependente.
+
+Testul istoric grupează partidele pe zile în ora României, folosind programul efectiv și estimări calculate înainte de actualizarea cu scorul zilei. Nu reproduce disponibilitatea datelor la ora 09:00. Nu presupune că probabilitățile sunt calibrate separat pe goluri și nu măsoară rentabilitatea.

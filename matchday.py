@@ -70,6 +70,7 @@ def build(data,now):
     day=now.astimezone(RO).date()
     report=dict(date=day.isoformat(),generated=now.isoformat(),today=[],preview=[],pick=None)
     choices=[]
+    eligible=[]
     for g in data["next"]:
         start=datetime.fromisoformat(g["kickoff"]).astimezone(RO)
         delta=(start.date()-day).days
@@ -84,9 +85,13 @@ def build(data,now):
         if delta==0:
             candidates,item["reason"]=screen(g,teams,data["audit"],now)
             choices.extend(candidates)
+            if item["threeWay"] and not data["audit"]["counts"].get("Conflict"):
+                eligible.append(g)
             report["today"].append(item)
         else:
             report["preview"].append(item)
+    from daily_three import shortlist
+    report["scenarios"]=shortlist(eligible)
     report["pick"]=max(choices,key=lambda p:p["gap"],default=None)
     return report
 

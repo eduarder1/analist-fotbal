@@ -95,7 +95,7 @@ def run(folder, year, refresh=False, now=None, prepared=None):
             pending.append((h,a,s,p,xg,estimate,model.features,model.last))
             if (h,a) not in archive[year] or archive[year][h,a]['dt']!=dt:
                 continue
-            history.append(dict(ticket(prediction,o),marketOdds=o,**estimate,status=archive[year][h,a]['status'],mix=blend(p,goals),rates=rates,elo=p,poisson=goals,xg=xg,score=s,date=dt.date().isoformat(),home=h,away=a))
+            history.append(dict(ticket(prediction,o),marketOdds=o,kickoff=dt.isoformat(),**estimate,status=archive[year][h,a]['status'],mix=blend(p,goals),rates=rates,elo=p,poisson=goals,xg=xg,score=s,date=dt.date().isoformat(),home=h,away=a))
             key = h+" vs "+a
             if key in book and book[key]["kickoff"] == dt.isoformat():
                 book[key]["score"] = s
@@ -196,6 +196,9 @@ def benchmark(folder,year,archive):
             results[str(y)]=metrics(rows)
     from performance import compare
     baseline={"Ultimele două sezoane":compare(all_rows[-760:]),"Zece sezoane":compare(all_rows)}
+    from daily_three import replay
+    for label,subset in zip(baseline,[all_rows[-760:],all_rows]):
+        baseline[label]["daily"]=replay(subset)
     save(folder/f"baseline-{year}.json",json.dumps(baseline,indent=2).encode())
     results["total"]=metrics(all_rows)
     results["Ultimele 2 sezoane"]=metrics(all_rows[-760:])

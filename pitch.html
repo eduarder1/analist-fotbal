@@ -378,12 +378,14 @@ function performancePage(){
  const r=d.performance[periods[$('#period').value]],labels={...names,market:'Piață fără marjă',blend:'50% calibrat + 50% piață'}
  if(!r.used){$('#benchmarks').innerHTML='Fără meciuri cu date complete.';return}
  const [n,a,b,c]=r.paired
+ const daily=r.daily
+ const history=daily?'<h3>Trei scenarii pe zi</h3>'+table(['Tip','Corecte','Estimat','Observat'],Object.entries(daily.stats).map(([k,v])=>[({all:'Total','1X2':'1/X/2',total:'Goluri 2,5',both:'Ambele marchează'})[k],v.hits+' / '+v.n,pct(v.expected/v.n),pct(v.hits/v.n)]))+'<p>Toate trei corecte în '+daily.perfect+' din '+daily.full+' zile. Test pe programul istoric, fără cote de piață sau simulare de profit.</p>':''
  $('#benchmarks').innerHTML='<p>Test retrospectiv · '+r.used+' din '+r.total+' meciuri cu cote complete. Probabilitățile pieței sunt proporționale cu 1 / cotă.</p>'+
  (n?trio([['DC calibrat',pct(a/n)],['Piață',pct(b/n)],['Combinație',pct(c/n)]])+'<p>Rezultat corect pe aceleași '+n+' partide cu un singur favorit 1/X/2 în toate cele trei estimări.</p>':'')+
  table(['Metodă','Corecte','Brier','Log loss'],Object.entries(r.metrics).map(([k,v])=>[labels[k],v.hits+' / '+v.decisions,v.brier.toFixed(4),v.loss.toFixed(4)]))+
  '<p>Scorurile Brier și log loss mai mici sunt mai bune. Precizia exclude egalitățile de probabilitate la vârf. Nu măsoară profitul.</p><h3>Când diferă favoriții?</h3>'+
  table(['Situație','Meciuri','DC corecte','Piață corecte'],Object.entries(r.splits).map(([k,v])=>[({same:'Acord',different:'Dezacord',close:'Diferență sub 10 pp',clear:'Diferență ≥ 10 pp'})[k],...v]))+
- '<p>Diferența se referă la primele două probabilități ale modelului calibrat. Cele două grupări se suprapun.</p><h3>Calibrare · toate cele trei rezultate</h3>'+
+ history+'<p>Diferența se referă la primele două probabilități ale modelului calibrat. Cele două grupări se suprapun.</p><h3>Calibrare · toate cele trei rezultate</h3>'+
  table(['Interval','Estimări','Medie model','Frecvență reală'],r.bins.map(([i,count,p,q])=>[10*i+'–'+(i+1)*10+'%',count,pct(p),pct(q)]))
  }
  $('#period').value=Math.max(0,periods.indexOf('Zece sezoane'))
@@ -408,6 +410,12 @@ function matchDay(){
  '<h3>1 / X / 2 · 90 min</h3>'+table(['Rezultat','Model','Cotă teoretică','Piață'],v.rows.map(t=>[t.outcome+' · '+esc(t.label),pct(t.probability),t.fair.toFixed(2),fresh&&t.market!=null?t.market.toFixed(2):'—']))+
  '<p>'+esc(v.model)+' · cotă teoretică = 1 / probabilitate. '+(available?'Football-Data · medii preluate '+clock(v.read):'Cote medii indisponibile sau mai vechi de 15 minute.')+'</p><small>Alertă planificată · '+clock(g.alert)+'</small>'
  }
+ const scenarios=r.scenarios.filter(s=>new Date(s.kickoff)>now)
+ const daily=d.performance['Ultimele două sezoane']?.daily
+ const summary=daily?.stats.all
+ const top=scenarios.length&&r.date===date?card('Scenariile zilei',table(['Partidă','Scenariu','Model','Cotă teoretică'],scenarios.map(s=>[esc(s.match),esc(s.label),pct(s.probability),s.fair.toFixed(2)]))+
+ '<p>Se preferă partidele diferite. Scenariile aceluiași meci sunt corelate. Cotele sunt calculate, fără prețuri de piață.</p>'+
+ (summary?'<p>Test retrospectiv · ultimele două sezoane · '+summary.hits+' / '+summary.n+' corecte · toate trei în '+daily.perfect+' din '+daily.full+' zile.</p>':'')):''
  const list=games=>games.map(g=>card(esc(g.time)+' · '+esc(g.match),
  table(['Echipă','Ultimele 5','Goluri'],g.teams.map(t=>[esc(t.name),t.n?form(t.form):'—',t.n?t.scored+' – '+t.conceded:'—']))+
  prices(g)+(g.reason?'<p>'+esc(g.reason)+'</p>':''))).join('')
@@ -415,7 +423,7 @@ function matchDay(){
  (valid?'<small>Filtru experimental bazat pe preț · separat de favorită</small><h2>'+esc(p.match)+' · '+p.outcome+' · '+esc(p.label)+'</h2>'+trio([['Cota medie',p.odds],['Minim',pct(p.low)],['Maxim',pct(p.high)]])+
  '<p>Simulare 1/X/2 la 90 min · Football-Data · preluare '+clock(p.read)+'. Modele corelate, fără garanții.</p>':
  '<p>'+(r.date!==date?'Raport din altă zi. Actualizează datele.':r.today.length?'Fără selecție activă.':'Nicio partidă viitoare în programul zilei din această copie.')+'</p>')+
- '</article>'+list(r.today)+(r.preview.length?'<h2>Următoarele două zile</h2>'+list(r.preview):'')+
+ '</article>'+top+list(r.today)+(r.preview.length?'<h2>Următoarele două zile</h2>'+list(r.preview):'')+
  card('Champions League · verificare separată','În mesajul matinal apar numai partidele cu program confirmat la <a style="color:inherit" href="https://www.uefa.com/uefachampionsleague/fixtures-results/">UEFA</a> și formă documentată pe <a style="color:inherit" href="https://www.flashscore.ro/fotbal/europa/champions-league/">Flashscore</a>.')
 }
 function scores(){
