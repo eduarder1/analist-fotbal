@@ -6,4 +6,4 @@ Data source [Football-Data](https://www.football-data.co.uk/).
 
 | Match | First estimate | Kickoff | Home | Draw | Away | Result |
 |---|---|---|---:|---:|---:|---|
-| Chelsea vs Aston Villa | 2026-12-20 18:32 | 2026-12-21 20:00 | 43.1% | 21.9% | 35.1% | Pending |
+| Chelsea vs Aston Villa | 2026-12-20 18:32 | 2026-12-21 20:00 | 43.1% | 21.9% | 35.1% | 0–2 |
